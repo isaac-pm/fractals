@@ -1,0 +1,65 @@
+# Acceptance cutoffs.  EVERY number here is `proposed` (analysis/validity_filters.md);
+# none has been calibrated.  Override any value with `--thresholds my.yaml`; the
+# effective table is hashed into `threshold_version` in every manifest row.
+status: proposed
+source: analysis/validity_filters.md + classes/NN_*.md (2026-11-29 edition)
+
+shared:
+  S:                      # binary support on the final N x N canvas
+    occupancy: [0.005, 0.90]
+    bbox_long_min_frac: 0.45
+    bbox_short_min_frac: 0.12
+    coverage_threshold: 0.5
+  C:                      # curve mask
+    coverage: [0.002, 0.48]
+    span_long_min_frac: 0.45
+    span_short_min_frac: 0.12
+    coverage_threshold: 0.5
+  H:                      # raw hit histogram
+    min_occupied_bins: 256
+    max_bin_frac: 0.10
+    max_cropped_frac: 0.02
+  F:                      # raw field + display field
+    min_display_levels: 5
+    min_entropy_bits: 1.5
+  L:                      # finite-scale box-count screen
+    box_sizes: [2, 4, 8, 16, 32]
+    min_consecutive_sizes: 4
+    slope_open_interval: [1.02, 1.98]
+    min_r2: 0.95
+    max_local_slope_spread: 0.4
+
+# Degeneracy audit: independent of the gates; flags ACCEPTED images that look
+# degenerate anyway, so a too-permissive gate is visible in the report.
+audit:
+  max_fg_frac: 0.85
+  min_fg_frac: 0.01
+  min_distinct_levels: 3
+  max_uniform_block_frac: 0.25     # largest constant square block / canvas (white rectangles)
+  report_reject_rate_above: 0.50
+
+dedup:
+  phash_hamming_max: 6            # retrieval trigger, of 64 bits
+  mask_iou_verify: 0.94
+  field_ssim_verify: 0.97
+
+consistency:                       # render-at-two-resolutions check
+  compare_grid: 64                 # both renders block-averaged to this size
+  max_mean_abs_diff: 0.06
+  min_correlation: 0.90
+
+classes:
+  additive-cellular-automata:      # classes/29
+    single_seed_box_slope_target: 1.6942419136306174   # log2(1+sqrt(5)), source constant
+    single_seed_box_slope_tol: 0.20
+    gasket_iou_max: 0.94
+    gasket_compare_px: 128
+  recursive-percolation:           # classes/02
+    mass_fraction: [0.03, 0.85]
+    min_occupied_root_children: 3
+    min_distinct_child_masks: 2
+  multiplicative-cascade:          # classes/05
+    mass_conservation_tol: 1.0e-8
+    tau_q: [2, 3]
+    tau_abs_err_max: 0.05
+    min_distinct_output_levels: 5  # spec: ">4 distinct output levels"
