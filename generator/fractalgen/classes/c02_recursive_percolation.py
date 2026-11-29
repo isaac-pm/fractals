@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import augment as A
 from .. import gates as G
 from .. import raster as R
 from ..catalogue import record_by_slug
@@ -54,10 +55,12 @@ class RecursivePercolation(Generator):
     slug = "recursive-percolation"
     observable_kind = "support"
     augmentations = ("id", "r90", "r180", "r270", "fh", "fv", "tr", "atr")  # D4
-    version = "02.1"
+    version = "02.2"
     P_BIN = 0.05
 
-    def __init__(self):
+    def __init__(self, thr=None):
+        super().__init__(thr)
+        self.crop_depth_m3 = int(self.cfg.get("crop_depth_M3", 0))
         s = record_by_slug(self.slug)["proposed_sampler_settings"]
         self.m_choices = [int(v) for v in s["M_choices"]]
         self.p_range = tuple(float(v) for v in s["retention_p"])
@@ -74,19 +77,51 @@ class RecursivePercolation(Generator):
     def sample_params(self, rng, stratum, n):
         lo, hi = self._bins()[stratum["p_bin"]]
         m = stratum["M"]
-        # depth uses the spec's literal 256 (base side), not the render size
-        return {"M": m, "p": float(rng.uniform(lo, hi)), "depth": depth_for(self.base_side, m)}
+        # depth uses the spec's literal 256 (base side), not the render size ...
+        depth = depth_for(self.base_side, m)
+        # ... except M=3: 3^5 = 243 cells would need padding/resampling to 256 px, so
+        # simulate deeper (3^6 = 729) and crop at 1 px/cell (Phase-1 review, ISSUES 02-1)
+        if m ** depth != self.base_side and self.crop_depth_m3:
+            depth = self.crop_depth_m3
+        return {"M": m, "p": float(rng.uniform(lo, hi)), "depth": depth}
 
     def simulate(self, params, rng):
         grid, diag = simulate_levels(params["M"], params["p"], params["depth"], rng)
         return {"grid": grid, "diag": diag}
 
+    def _crop_side(self, g, n):
+        """Cells per view side: the whole square when it maps to n px exactly,
+        else a base_side-cell crop at n/base_side px per cell."""
+        return g.shape[0] if g.shape[0] == self.base_side else self.base_side
+
+    def _render_crop(self, g, n, y0, x0):
+        side = self._crop_side(g, n)
+        vp = R.fixed_viewport(float(x0), float(y0), float(side))
+        return R.mask_to_u8(R.nearest_sample(g, vp, n)), vp
+
     def render(self, native, params, n):
+        """Reference parent image: the whole unit square when M^depth == 256, else the
+        centred 256-cell crop (always 1 px per cell at n = 256; never padded)."""
         g = native["grid"]
-        vp = R.fixed_viewport(0.0, 0.0, float(g.shape[0]))   # shared unit-square viewport
-        img = R.mask_to_u8(R.nearest_sample(g, vp, n))
+        side = self._crop_side(g, n)
+        c = (g.shape[0] - side) // 2
+        img, vp = self._render_crop(g, n, c, c)
         return RenderOut(image=img, viewport=vp, observable="support:retained-leaves",
-                         mask=img >= 128)
+                         mask=img >= 128, stats={"crop": [c, c, side] if side < g.shape[0] else None})
+
+    def render_view(self, native, params, parent, n, rng, view_index):
+        g = native["grid"]
+        side = self._crop_side(g, n)
+        meta = {"M": params["M"]}
+        if side < g.shape[0]:
+            y0, x0 = (int(v) for v in rng.integers(0, g.shape[0] - side + 1, size=2))
+            img, _ = self._render_crop(g, n, y0, x0)
+            meta.update(crop=[y0, x0, side], level=params["depth"])
+        else:
+            img = parent.image
+        op = A.choose_op(rng, self.augmentations, view_index)
+        meta["op"] = op
+        return A.apply(op, img), meta
 
     def native_stats(self, native):
         g = native["grid"]

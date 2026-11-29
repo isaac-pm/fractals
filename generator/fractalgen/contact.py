@@ -16,7 +16,7 @@ def _font(size=12):
     return ImageFont.load_default()
 
 
-def contact_sheet(parents: list[dict], path: Path, title: str, caption, cols: int = 8,
+def contact_sheet(parents: list[dict], path: Path, title: str, cols: int = 8,
                   gap: int = 6, cap_h: int = 16):
     if not parents:
         return
@@ -34,6 +34,6 @@ def contact_sheet(parents: list[dict], path: Path, title: str, caption, cols: in
         y = head + (k // cols) * (n + cap_h + gap)
         x = gap + (k % cols) * (n + gap)
         sheet.paste(Image.fromarray(np.asarray(r["image"], dtype=np.uint8)), (x, y))
-        d.text((x + 2, y + n + 1), caption(r)[:44], fill=255, font=fs)
+        d.text((x + 2, y + n + 1), r["caption"][:46], fill=255, font=fs)
     path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(path)

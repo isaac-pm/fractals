@@ -28,6 +28,26 @@ shared:
     slope_open_interval: [1.02, 1.98]
     min_r2: 0.95
     max_local_slope_spread: 0.4
+    # Added after Phase 1 review (ISSUES G2): the slope window alone accepts solids.
+    max_canvas_fill: 0.85           # (a) fill-fraction cap on the canvas       [proposed]
+    hull_gap_min_frac: 0.05         # (b) empty-box fraction inside convex hull [proposed]
+    hull_gap_min_sizes: 2           #     ... at >= this many box sizes          [proposed]
+    hull_gap_min_boxes: 4           #     a size counts only with >= this many interior boxes
+
+# Sampler / view settings that are NOT in the research base (my choices, logged in
+# ISSUES.md).  Hashed into the same config version as the thresholds.
+samplers:
+  multiplicative-cascade:
+    trinomial_fraction: 0.5         # ISSUES 05-3
+  additive-cellular-automata:
+    rows: 512                       # ISSUES 29-6 (spec: 256 rows on 1025 columns)
+    window_cells: 256               # reference window, cells
+    pixel_per_cell: [1, 2, 3]       # sampled per view
+    apex_view_prob: 0.15            # cap requested: <= 20 % full-cone views
+  recursive-percolation:
+    crop_depth_M3: 6                # 3^6 = 729 cells, 256 px crop at 1 px/cell (ISSUES 02-1)
+  views:
+    max_view_attempts: 10
 
 # Degeneracy audit: independent of the gates; flags ACCEPTED images that look
 # degenerate anyway, so a too-permissive gate is visible in the report.

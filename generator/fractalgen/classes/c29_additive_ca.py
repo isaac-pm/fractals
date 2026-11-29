@@ -4,11 +4,23 @@ Spec: classes/29_additive-cellular-automata.md.
 
     s_{t+1}(x) = s_t(x-1) XOR s_t(x) XOR s_t(x+1)        (Rule 150)
 
-Rule 90 (centre omitted) is implemented only for fixtures (Pascal-parity identity
-and the registered gasket used by the IoU rejection); its single-seed support is
-owned by affine IFS and never gets a label here.
+Rule 90 (centre omitted) is implemented only for fixtures (Pascal-parity identity and
+the registered gasket used by the IoU rejection); its single-seed support is owned by
+affine IFS and the spec admits no other rule for this label (ISSUES 29-7).
+
+Rendering (Phase-1 review): always binary, an integer s in {1,2,3} px per cell, no
+fractional resampling.  The parent is a deep spacetime diagram (``rows`` steps on a
+zero-exterior lattice wide enough never to touch the edge).  A view is a window of
+ceil(256/s) cells:
+
+* ``interior`` window: placed entirely inside the light cone, so the cone outline is
+  not visible (most views);
+* ``apex`` window: top row t=0, centred on the seed block, shows the cone outline
+  (probability ``apex_view_prob``, the review caps these at 20 %).
 """
 from __future__ import annotations
+
+import math
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -48,15 +60,29 @@ def recurrence_mismatches(rule: int, st: np.ndarray) -> int:
     return int(np.count_nonzero(pred != st[1:]))
 
 
-def spacetime_render(st: np.ndarray, n: int, raster: str) -> tuple[np.ndarray, R.Viewport]:
+def spacetime_render(st: np.ndarray, n: int, raster: str = "nearest"):
+    """Fitted full-cone render (diagnostic only: gasket comparison)."""
     vp = R.grid_bbox_viewport(st)
     if raster == "nearest":
         img = R.mask_to_u8(R.nearest_sample(st.astype(bool), vp, n))
-    elif raster == "area":
-        img = R.coverage_to_u8(R.area_coverage(st, vp, n))
     else:
-        raise ValueError(raster)
+        img = R.coverage_to_u8(R.area_coverage(st, vp, n))
     return img, vp
+
+
+def window_image(st: np.ndarray, t0: int, x0: int, cells: int, s: int, n: int,
+                 px_off: tuple[int, int] = (0, 0)) -> np.ndarray:
+    """Binary image of the cell window [t0, t0+cells) x [x0, x0+cells) at s px/cell,
+    cropped to n x n starting at pixel offset px_off (only nonzero when cells*s > n)."""
+    win = st[t0:t0 + cells, x0:x0 + cells]
+    if win.shape != (cells, cells):
+        raise ValueError("window outside the simulated lattice")
+    up = np.kron(win, np.ones((s, s), dtype=np.uint8)) if s > 1 else win
+    oy, ox = px_off
+    up = up[oy:oy + n, ox:ox + n]
+    if up.shape != (n, n):
+        raise ValueError("window smaller than the canvas")
+    return np.where(up > 0, 255, 0).astype(np.uint8)
 
 
 class AdditiveCA(Generator):
@@ -64,21 +90,24 @@ class AdditiveCA(Generator):
     slug = "additive-cellular-automata"
     observable_kind = "support"
     augmentations = ("id", "fh")      # mirror the seed; reversing time is not an invariance
-    version = "29.1"
+    version = "29.2"
 
-    def __init__(self):
+    def __init__(self, thr=None):
+        super().__init__(thr)
         s = record_by_slug(self.slug)["proposed_sampler_settings"]
-        self.rows = int(s["rows"])
-        self.columns = int(s["columns"])
         self.n_sites_range = tuple(int(v) for v in s["sparse_seed_count"])
         self.offset_range = tuple(int(v) for v in s["seed_offset"])
-        self.raster = "nearest"
+        self.rows = int(self.cfg.get("rows", s["rows"]))
+        self.window_cells = int(self.cfg.get("window_cells", 256))
+        self.ppc = tuple(int(v) for v in self.cfg.get("pixel_per_cell", [1]))
+        self.apex_prob = float(self.cfg.get("apex_view_prob", 0.0))
+        reach = max(abs(v) for v in self.offset_range)
+        self.columns = 2 * (self.rows + reach) + 3
         self._gasket_cache: dict[int, np.ndarray] = {}
 
     # ----------------------------------------------------------- sampling
     def sample_stratum(self, rng, parent_index: int = 0) -> dict:
-        # Parent 0 is the single canonical single-seed parent; all others are sparse
-        # multisite seeds (ISSUES.md #29-1: the spec gives no single/multi mixing ratio).
+        # Parent 0 is the single canonical single-seed parent (ISSUES 29-1).
         if parent_index == 0:
             return {"n_sites": 1}
         lo, hi = self.n_sites_range
@@ -91,35 +120,79 @@ class AdditiveCA(Generator):
         if k > 1:
             pool = np.array([x for x in range(lo, hi + 1) if x != 0])
             others = sorted(int(v) for v in rng.choice(pool, size=k - 1, replace=False))
-        sites = sorted([0] + others)
         return {"rule": 150, "rows": self.rows, "columns": self.columns,
-                "sites": sites, "raster": self.raster}
+                "sites": sorted([0] + others)}
+
+    def canonical_key(self, params):
+        """Seed sets equal up to translation and mirror give the same diagram."""
+        s = np.asarray(params["sites"])
+        a = tuple((s - s.min()).tolist())
+        b = tuple(sorted((s.max() - s).tolist()))
+        return f"rule{params['rule']}:{min(a, b)}"
 
     # ---------------------------------------------------------- simulation
     def simulate(self, params, rng):
-        st = evolve(params["rule"], params["columns"], params["rows"], params["sites"])
-        return {"spacetime": st}
+        return {"spacetime": evolve(params["rule"], params["columns"], params["rows"],
+                                    params["sites"])}
+
+    def _apex(self, st, params, s, n):
+        cells = math.ceil(n / s)
+        centre = params["columns"] // 2 + (min(params["sites"]) + max(params["sites"])) // 2
+        x0 = centre - cells // 2
+        return window_image(st, 0, x0, cells, s, n), {"kind": "apex", "s": s, "t0": 0, "x0": x0}
 
     def render(self, native, params, n):
-        img, vp = spacetime_render(native["spacetime"], n, params["raster"])
-        return RenderOut(image=img, viewport=vp, observable="support:spacetime",
-                         mask=img >= 128)
+        """Reference parent image: the apex window of ``window_cells`` cells at
+        n/window_cells px per cell (integer for n = 256, 512, ...)."""
+        st = native["spacetime"]
+        s = max(1, n // self.window_cells)
+        img, meta = self._apex(st, params, s, n)
+        vp = R.fixed_viewport(meta["x0"], 0.0, n / s)
+        return RenderOut(image=img, viewport=vp, observable="support:spacetime-window",
+                         mask=img >= 128, stats={"reference_view": meta})
+
+    def render_view(self, native, params, parent, n, rng, view_index):
+        st = native["spacetime"]
+        s = int(self.ppc[int(rng.integers(len(self.ppc)))])
+        cells = math.ceil(n / s)
+        mirror = bool(rng.integers(2))
+        if rng.random() < self.apex_prob:
+            img, meta = self._apex(st, params, s, n)
+        else:
+            lo_site, hi_site = min(params["sites"]), max(params["sites"])
+            span = hi_site - lo_site
+            c = params["columns"] // 2
+            # top row t0 must already be wider than the window: (R+t0)-(L-t0)+1 >= cells
+            t_min = max(0, math.ceil((cells - 1 - span) / 2) + 1)
+            t_max = params["rows"] - cells
+            if t_max < t_min:
+                raise ValueError("spacetime too shallow for an interior window")
+            t0 = int(rng.integers(t_min, t_max + 1))
+            x_lo = c + lo_site - t0 + 1
+            x_hi = c + hi_site + t0 - cells
+            x0 = int(rng.integers(x_lo, x_hi + 1))
+            off = (int(rng.integers(cells * s - n + 1)), int(rng.integers(cells * s - n + 1)))
+            img = window_image(st, t0, x0, cells, s, n, off)
+            meta = {"kind": "interior", "s": s, "t0": t0, "x0": x0, "px_off": list(off)}
+        if mirror:
+            img = np.ascontiguousarray(img[:, ::-1])
+        meta["mirror"] = mirror
+        return img, meta
 
     def native_stats(self, native):
         st = native["spacetime"]
         pop = st.sum(axis=1)
         b = M.bbox(st.astype(bool))
         return {"native_shape": list(st.shape), "stopping_reason": "fixed_steps",
-                "population_first8": pop[:8].tolist(),
-                "total_occupied": int(st.sum()),
+                "population_first8": pop[:8].tolist(), "total_occupied": int(st.sum()),
                 "native_bbox_rows": [b[0], b[1]], "native_bbox_cols": [b[2], b[3]]}
 
-    def gasket_mask(self, n: int, params) -> np.ndarray:
-        if n not in self._gasket_cache:
-            st = evolve(90, params["columns"], params["rows"], [0])
-            img, _ = spacetime_render(st, n, params["raster"])
-            self._gasket_cache[n] = img >= 128
-        return self._gasket_cache[n]
+    def gasket_mask(self, n: int, rows: int, columns: int) -> np.ndarray:
+        key = (n, rows, columns)
+        if key not in self._gasket_cache:
+            st = evolve(90, columns, rows, [0])
+            self._gasket_cache[key] = spacetime_render(st, n)[0] >= 128
+        return self._gasket_cache[key]
 
     def validate(self, native, out, params, thr):
         st = native["spacetime"]
@@ -129,25 +202,28 @@ class AdditiveCA(Generator):
         r.diag["recurrence_mismatches"] = mism
         if mism:
             r.fail("29.recurrence")
-        # zero-exterior: support must never touch the lattice edge (no wrap regime)
         if st[:, 0].any() or st[:, -1].any():
             r.fail("29.edge_contact")
         r.merge(G.gate_S(out.image, thr.shared["S"]), prefix="S")
+        # parent-level diagnostics on the first 256 steps (the spec's diagram)
+        head = st[:256]
         if params["sites"] == [0]:
             pop = st.sum(axis=1)[:4].tolist()
             r.diag["population_first4"] = pop
             if pop != [1, 3, 3, 5]:
                 r.fail("29.population_fixture")
-            fit = M.box_dimension_fit(out.image >= 128, thr.shared["L"]["box_sizes"])
-            r.diag["box_fit"] = fit
+            # box slope on the native lattice (1 cell = 1 px), cone of 256 steps
+            cc = params["columns"] // 2
+            cone = head[:, cc - 256:cc + 256].astype(bool)
+            fit = M.box_dimension_fit(cone, thr.shared["L"]["box_sizes"])
+            r.diag["box_fit_native"] = fit
             if abs(fit["slope"] - c["single_seed_box_slope_target"]) > c["single_seed_box_slope_tol"]:
                 r.fail("29.single_seed_slope")
         else:
             m = int(c["gasket_compare_px"])
-            mine, _ = spacetime_render(st, m, params["raster"])
-            gi = M.iou(mine >= 128, self.gasket_mask(m, params))
-            # mirror is an allowed view, so align against the mirrored gasket too
-            gi = max(gi, M.iou(mine[:, ::-1] >= 128, self.gasket_mask(m, params)))
+            mine = spacetime_render(head, m)[0] >= 128
+            gm = self.gasket_mask(m, head.shape[0], head.shape[1])
+            gi = max(M.iou(mine, gm), M.iou(mine[:, ::-1], gm))
             r.diag["gasket_iou"] = gi
             if gi > c["gasket_iou_max"]:
                 r.fail("29.gasket_iou")

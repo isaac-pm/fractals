@@ -35,19 +35,11 @@ def test_two_resolutions(slug, n, thr):
         assert c["ok"], c
 
 
-@pytest.mark.xfail(reason="ISSUES.md #29-2: nearest-neighbour sampling of a ~560-cell "
-                          "spacetime onto 256 px aliases; area raster passes", strict=True)
-def test_two_resolutions_ca_nearest(thr):
-    for gen, native, params in _parents("additive-cellular-automata", thr, 40):
+def test_two_resolutions_ca(thr):
+    """Integer px/cell rendering: 512 px (2 px/cell) block-reduces exactly to 256 px."""
+    for gen, native, params in _parents("additive-cellular-automata", thr, 20):
         c = compare_resolutions(gen, native, params, 256, thr["consistency"])
-        assert c["ok"], c
-
-
-def test_two_resolutions_ca_area(thr):
-    for gen, native, params in _parents("additive-cellular-automata", thr, 40):
-        params = dict(params, raster="area")
-        c = compare_resolutions(gen, native, params, 256, thr["consistency"])
-        assert c["ok"], c
+        assert c["ok"] and c["mean_abs_diff"] == 0.0, c
 
 
 def test_cascade_coupled_refinement():

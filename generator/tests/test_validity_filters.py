@@ -64,14 +64,19 @@ def test_box_counting_and_gate_L(thr):
     fit = M.box_dimension_fit(c >= 128)
     assert abs(fit["slope"] - math.log(8) / math.log(3)) < 0.1
     assert G.gate_L(c >= 128, cfg).ok
-    # ISSUES.md #G2: offset grids + partial boundary boxes flatten a solid square to
-    # slope ~1.96 < 1.98, so the gate as specified ACCEPTS a filled canvas.
-    full = G.gate_L(np.ones((N, N), bool), cfg)
-    assert full.ok and 1.95 < full.diag["L"]["chosen"]["slope"] < 1.98
-    # ...and a filled disk of radius 100 px passes too (slope ~1.88): gate L cannot
-    # reject smooth solids at N=256 with sizes 2..32.
-    disk_ = np.hypot(*np.mgrid[-128:128, -128:128]) < 100
-    assert G.gate_L(disk_, cfg).ok
+    # Solids must fail (ISSUES.md G2): the slope window alone passes the first two
+    # (full canvas ~1.96, disk ~1.88); the fill cap + convex-hull gap test reject them.
+    sq = np.zeros((N, N), bool); sq[28:228, 28:228] = True
+    holed = sq.copy(); holed[120:128, 120:128] = False
+    solids = {"full": np.ones((N, N), bool),
+              "disk": np.hypot(*np.mgrid[-128:128, -128:128]) < 100,
+              "square": sq, "square_one_hole": holed}
+    for name, m in solids.items():
+        r = G.gate_L(m, cfg)
+        assert not r.ok, name
+        assert "L.hull_gaps" in r.reasons, name
+    assert "L.fill_cap" in G.gate_L(solids["full"], cfg).reasons
+    assert M._gate_L_slope(solids["disk"], cfg)[0]       # documents why (a)/(b) are needed
     line = np.zeros((N, N), bool); line[128, :] = True
     assert not G.gate_L(line, cfg).ok                                   # slope 1
     assert not G.gate_L(np.zeros((N, N), bool), cfg).ok
@@ -119,7 +124,7 @@ def test_rule90_equals_pascal_parity():
 
 def test_ca_validate(thr):
     g = get("additive-cellular-automata")
-    params = {"rule": 150, "rows": 256, "columns": 1025, "sites": [0], "raster": "nearest"}
+    params = {"rule": 150, "rows": 256, "columns": 1025, "sites": [0]}
     nat = g.simulate(params, None)
     assert g.validate(nat, g.render(nat, params, N), params, thr).ok
     # corrupted evolution is caught by the one-step recurrence check
@@ -171,9 +176,14 @@ def test_recpercolation_validate(thr):
 
 
 # ---------------------------------------------- 05 multiplicative cascade
+def _cascade_params(p):
+    from fractalgen.classes.c05_multiplicative_cascade import binomial_weights
+    return {"profile": "binomial", "p": p, "weights": binomial_weights(p), "depth": 8}
+
+
 def test_cascade_conservation_and_tau(thr):
     g = get("multiplicative-cascade")
-    params = {"p": 0.7, "depth": 8}
+    params = _cascade_params(0.7)
     nat = g.simulate(params, rng_from_seed(5))
     r = g.validate(nat, g.render(nat, params, N), params, thr)
     assert r.ok, r.reasons
@@ -181,20 +191,37 @@ def test_cascade_conservation_and_tau(thr):
     assert abs(r.diag["tau_fit"]["2"] - tau(2, 0.7)) < 1e-9
     # tau(q) sanity: tau(1) = 0, uniform p=.5 gives tau(q) = 2(q-1)
     assert abs(tau(1, 0.7)) < 1e-12 and abs(tau(3, 0.5) - 4.0) < 1e-12
+    # the general weight formula reproduces Eq. (2.37) for binomial weights
+    from fractalgen.classes.c05_multiplicative_cascade import tau_weights
+    for q in (0.5, 2, 3):
+        assert abs(tau_weights(q, params["weights"]) - tau(q, 0.7)) < 1e-12
     # broken conservation is caught
     bad = {"mass": nat["mass"].copy(), "level_sum_errors": nat["level_sum_errors"][:-1] + [1e-3]}
     assert "05.mass_conservation" in g.validate(bad, g.render(bad, params, N), params, thr).reasons
     # wrong measure (moments of a different p) is caught by the tau check
-    wrong = dict(params, p=0.6)
+    wrong = _cascade_params(0.6)
     assert "05.tau" in g.validate(nat, g.render(nat, wrong, N), wrong, thr).reasons
 
 
-def test_cascade_display_is_p_invariant():
-    """Documents ISSUES.md #05-1: with the specified log display, p is invisible."""
+def test_cascade_trinomial_profile(thr):
+    g = get("multiplicative-cascade")
+    for b in range(5):
+        params = g.sample_params(rng_from_seed(b), {"profile": "trinomial", "bin": b}, N)
+        a_, b_, b2, c_ = params["weights"]
+        assert a_ > b_ == b2 > c_ and abs(sum(params["weights"]) - 1) < 1e-15
+        nat = g.simulate(params, rng_from_seed(10 + b))
+        r = g.validate(nat, g.render(nat, params, N), params, thr)
+        assert r.ok, r.reasons
+        assert r.diag["display"]["clip_frac"] == 0.0     # inside the shared interval
+
+
+def test_cascade_p_changes_display():
+    """Phase-1 review: with the fixed display, same seed + different p must differ."""
     g = get("multiplicative-cascade")
     imgs = []
     for p in (0.6, 0.8):
-        nat = g.simulate({"p": p, "depth": 8}, rng_from_seed(42))
-        imgs.append(g.render(nat, {"p": p, "depth": 8}, N).image)
-    # identical up to floating-point rounding of the percentile normalisation
-    assert np.abs(imgs[0].astype(int) - imgs[1].astype(int)).max() <= 1
+        nat = g.simulate(_cascade_params(p), rng_from_seed(42))
+        imgs.append(g.render(nat, _cascade_params(p), N).image.astype(int))
+    assert np.abs(imgs[0] - imgs[1]).mean() > 10
+    assert imgs[1].std() > 1.5 * imgs[0].std()            # higher p => more contrast
+    assert np.corrcoef(imgs[0].ravel(), imgs[1].ravel())[0, 1] > 0.99   # same arrangement

@@ -117,8 +117,12 @@ def gate_H(hits: np.ndarray, cfg: dict, cropped_frac: float = 0.0) -> GateResult
 def gate_L(mask: np.ndarray, cfg: dict) -> GateResult:
     ok, diag = M.gate_L(mask, cfg)
     r = GateResult(diag={"L": diag})
-    if not ok:
+    if not diag.get("slope_ok", ok):
         r.fail("L.scaling")
+    if not diag.get("fill_ok", True):
+        r.fail("L.fill_cap")
+    if not diag.get("gap_ok", True):
+        r.fail("L.hull_gaps")
     return r
 
 

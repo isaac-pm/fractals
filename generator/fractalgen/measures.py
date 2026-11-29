@@ -100,10 +100,24 @@ def box_dimension_fit(mask: np.ndarray, sizes=(2, 4, 8, 16, 32)) -> dict:
 
 
 def gate_L(mask: np.ndarray, cfg: dict) -> tuple[bool, dict]:
-    """Finite-scale screen: any window of >= k consecutive sizes satisfying all rules.
+    """Finite-scale screen = slope window AND fill cap AND convex-hull gap test.
 
-    Longest passing window wins; ties go to the smaller box sizes.
+    Slope: any window of >= k consecutive sizes satisfying all rules (longest passing
+    window wins; ties go to the smaller box sizes).  The fill cap and the hull-gap test
+    were added because the slope window alone accepts solids (ISSUES.md G2).
     """
+    ok_s, diag = _gate_L_slope(mask, cfg)
+    fill = float(mask.mean())
+    gaps = hull_gap_fractions(mask, cfg["box_sizes"])
+    good = [g for g in gaps if g["inside"] >= cfg.get("hull_gap_min_boxes", 4)
+            and g["empty_frac"] is not None and g["empty_frac"] >= cfg["hull_gap_min_frac"]]
+    ok_f = fill <= cfg["max_canvas_fill"]
+    ok_g = len(good) >= cfg["hull_gap_min_sizes"]
+    diag.update(fill=fill, hull_gaps=gaps, slope_ok=ok_s, fill_ok=ok_f, gap_ok=ok_g)
+    return ok_s and ok_f and ok_g, diag
+
+
+def _gate_L_slope(mask: np.ndarray, cfg: dict) -> tuple[bool, dict]:
     sizes = list(cfg["box_sizes"])
     k = int(cfg["min_consecutive_sizes"])
     lo, hi = cfg["slope_open_interval"]
@@ -127,6 +141,47 @@ def gate_L(mask: np.ndarray, cfg: dict) -> tuple[bool, dict]:
             if ok:
                 return True, {"chosen": rec, "counts": counts.tolist()}
     return False, {"chosen": None, "tried": tried, "counts": counts.tolist()}
+
+
+def convex_hull_mask(mask: np.ndarray) -> np.ndarray | None:
+    """Pixels whose centres lie in the convex hull of the foreground pixel centres.
+
+    Returns None when the hull is degenerate (fewer than 3 non-collinear points).
+    """
+    from scipy.spatial import ConvexHull, QhullError
+    pts = np.argwhere(mask)
+    if len(pts) < 3:
+        return None
+    # boundary pixels suffice for the hull
+    edge = mask & ~ndi.binary_erosion(mask, structure=FOUR)
+    pts = np.argwhere(edge).astype(float)
+    try:
+        hull = ConvexHull(pts)
+    except QhullError:
+        return None
+    rr, cc = np.mgrid[0:mask.shape[0], 0:mask.shape[1]]
+    grid = np.stack([rr.ravel(), cc.ravel()], axis=1).astype(float)
+    inside = np.all(grid @ hull.equations[:, :2].T + hull.equations[:, 2] <= 1e-9, axis=1)
+    return inside.reshape(mask.shape)
+
+
+def hull_gap_fractions(mask: np.ndarray, sizes=(2, 4, 8, 16, 32)) -> list[dict]:
+    """For each box size b (aligned grid): among boxes lying entirely inside the
+    convex hull of the mask, the fraction containing no foreground pixel."""
+    hull = convex_hull_mask(mask)
+    out = []
+    n0, n1 = mask.shape
+    for b in sizes:
+        h, w = n0 // b * b, n1 // b * b
+        if hull is None or h == 0 or w == 0:
+            out.append({"b": b, "inside": 0, "empty_frac": None})
+            continue
+        hin = hull[:h, :w].reshape(h // b, b, w // b, b).all(axis=(1, 3))
+        occ = mask[:h, :w].reshape(h // b, b, w // b, b).any(axis=(1, 3))
+        k = int(hin.sum())
+        out.append({"b": b, "inside": k,
+                    "empty_frac": float((hin & ~occ).sum() / k) if k else None})
+    return out
 
 
 # ------------------------------------------------------------------ intensity
