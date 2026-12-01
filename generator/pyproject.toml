@@ -3,10 +3,12 @@ name = "fractalgen"
 version = "0.1.0"
 description = "Mechanism-level synthetic fractal corpus generator (formula-driven pre-training)"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2.0", "scipy>=1.12", "pillow>=10", "pyyaml>=6"]
+dependencies = ["numpy>=2.0", "scipy>=1.12", "pillow>=10", "pyyaml>=6", "numba>=0.60",
+                "scikit-image>=0.24", "scikit-learn>=1.5"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
+gpu = ["cupy-cuda12x>=13"]          # classes 08, 09 (per-pixel iteration); NumPy fallback
 
 [project.scripts]
 fractalgen = "fractalgen.cli:main"

@@ -61,6 +61,11 @@ class Generator:
     def stratum_key(self, stratum: dict) -> str:
         return ",".join(f"{k}={v}" for k, v in sorted(stratum.items())) or "all"
 
+    def split_key(self, params: dict) -> str | None:
+        """Parameter neighbourhood whose parents must share a split (specs that ask to
+        group e.g. one (b, lambda) or one Julia parameter), or None."""
+        return None
+
     def canonical_key(self, params: dict) -> str | None:
         """Exact parent identity when params determine the output (else None)."""
         return None

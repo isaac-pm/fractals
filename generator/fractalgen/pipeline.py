@@ -229,8 +229,11 @@ def run_class(slug: str, cfg: RunConfig, log=print) -> dict:
 
     args = [(slug, i, cfg.master_seed, cfg.resolution, cfg.max_attempts, thr.data,
              cfg.views_per_parent) for i in range(cfg.parents_per_class)]
-    if cfg.workers > 1:
-        with ProcessPoolExecutor(cfg.workers) as ex:
+    workers = min(cfg.workers, 2) if gen.uses_gpu else cfg.workers   # one CUDA context each
+    if workers > 1:
+        import multiprocessing as mp
+        ctx = mp.get_context("spawn") if gen.uses_gpu else None   # CUDA cannot fork
+        with ProcessPoolExecutor(workers, mp_context=ctx) as ex:
             results = list(ex.map(generate_parent, *zip(*args), chunksize=2))
     else:
         results = [generate_parent(*a) for a in args]
@@ -245,7 +248,17 @@ def run_class(slug: str, cfg: RunConfig, log=print) -> dict:
                      gen.observable_kind, thr["dedup"])
     pid = {i: f"c{gen.class_id:02d}-{r['parent_index']:06d}-{r['parent_seed'][:12]}"
            for i, r in enumerate(accepted)}
-    group_key = {i: f"{slug}|{cfg.master_seed}|{pid[dd['group'][i]]}" for i in range(len(accepted))}
+    # split groups = dedup components joined with spec-mandated parameter neighbourhoods
+    from .dedup import UnionFind
+    uf = UnionFind(len(accepted))
+    first_by_key: dict[str, int] = {}
+    for i, r in enumerate(accepted):
+        uf.union(i, dd["group"][i])
+        k = gen.split_key(r["params"])
+        if k is not None:
+            uf.union(i, first_by_key.setdefault(k, i))
+    sgroup = [uf.find(i) for i in range(len(accepted))]
+    group_key = {i: f"{slug}|{cfg.master_seed}|{pid[sgroup[i]]}" for i in range(len(accepted))}
     split = {i: split_for(group_key[i], cfg.split_fractions) for i in range(len(accepted))}
     group_size = Counter(dd["group"][i] for i in range(len(accepted)) if dd["keep"][i])
     dropped_views = {vref[k] for k, d in enumerate(dd["drop_view"]) if d}
@@ -275,7 +288,7 @@ def run_class(slug: str, cfg: RunConfig, log=print) -> dict:
                 "parent_index": r["parent_index"], "attempt": r["attempt"],
                 "parent_seed": r["parent_seed"], "view_index": v["view_index"],
                 "view_seed": v["view_seed"], "augmentation": _json(v["meta"]),
-                "split": split[i], "split_group": pid[dd["group"][i]], "stratum": skey,
+                "split": split[i], "split_group": pid[sgroup[i]], "stratum": skey,
                 "params_json": _json(r["params"]), "observable": r["observable"],
                 "viewport_json": _json(r["viewport"]),
                 "native_size": _json(r["native_stats"].get("native_shape")),
@@ -304,6 +317,8 @@ def run_class(slug: str, cfg: RunConfig, log=print) -> dict:
 
     report = summarise(gen, cfg, results, accepted, failures, dd, rows, cons,
                        framing.summarise(frame_records), time.perf_counter() - t0)
+    report["dedup"]["split_groups"] = len({sgroup[i] for i in range(len(accepted))
+                                          if dd["keep"][i]})
     atomic_write_bytes(out / "reports" / f"{slug}.json",
                        json.dumps(report, indent=1, default=_np_default).encode())
     atomic_write_bytes(out / "reports" / f"{slug}_dedup_pairs.json",

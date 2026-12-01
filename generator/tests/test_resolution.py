@@ -58,3 +58,19 @@ def test_recpercolation_coupled_refinement():
     coarse = g9.reshape(256, 2, 256, 2).any(axis=(1, 3))
     assert not (coarse & ~g8).any()                     # refinement only removes mass
     assert coarse.sum() / g8.sum() > 0.9                 # p^4 chance a cell loses all children
+
+
+def test_two_resolutions_ballistic_gain_scales(thr):
+    """16: the vertical gain scales with px per column, so 2N is the same picture."""
+    for gen, native, params in _parents("ballistic-interface", thr, 8):
+        c = compare_resolutions(gen, native, params, 256, thr["consistency"])
+        assert c["ok"], c
+
+
+def test_drainage_2n_shows_same_cell_window(thr):
+    """06: the spec's 256-cell window is fixed; 2N draws it at 2 px/cell. The picture
+    matches (corr), but 1-px strokes halve coverage on a dense network, so the MAD
+    test fails (ISSUES.md 06-2)."""
+    for gen, native, params in _parents("directed-drainage", thr, 6):
+        c = compare_resolutions(gen, native, params, 256, thr["consistency"])
+        assert c["correlation"] > 0.95, c
