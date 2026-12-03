@@ -1,0 +1,2381 @@
+schema_version: 1
+default_resolution_px: 256
+class_records: 29
+classes:
+- id: 1
+  slug: affine-ifs
+  name: Affine iterated function systems
+  status: candidate
+  rigor: exact
+  spec: classes/01_affine-ifs.md
+  aliases_and_boundary: Chaos game, deterministic set iteration, similarity dust, planar gasket, Koch curve, digit
+    carpets. These share one finite unconstrained alphabet of affine maps. Reserve canonical geometry here even
+    when produced by a grammar or automaton.
+  equation_latex: K=\bigcup_{i=1}^{m}S_i(K),\qquad S_i(x)=A_ix+t_i.
+  symbols_and_notation: Rewritten from Hutchinson §§1,3–5. K is the invariant compact set, x a planar point, m the
+    map count, A_i a real 2×2 matrix and t_i a translation. Positive draw probabilities affect the sampled measure.
+  documented_domain: Strict contractions suffice for a unique compact attractor. For separated similarities with
+    ratios r_i, the open set condition gives \(\sum_i r_i^D=1\). General self-affine maps need different dimension
+    theory. Shared fixed points collapse the support.
+  parameter_sampler: 'Choose profile equally. Triangle uses maps toward (0,0),(1,0),(0.5,0.8660254) with common
+    scale r uniform [.38,.5]. Dust uses four corners of unit square and independent scales [.28,.47] toward each
+    corner. Carpet uses a 3×3 or 4×4 grid, remove 1–5 cells uniformly, retain ≥3 noncollinear cells. For genuinely
+    anisotropic carpets choose (n,m)=(4,3) and select 6–10 cells across ≥2 rows and columns, each map (x+i)/n,(y+j)/m
+    with digit indices starting at zero. Optional deterministic Koch fixture: in the complex plane use successive
+    edge vertices 0, 1/3, 1/2+i√3/6, 2/3, 1. Each segment from a to b gives the similarity S(z)=a+(b−a)z. Apply
+    all four to the unit segment recursively to depth 5; the limit dimension is log(4)/log(3). This is an equivalent-coordinate
+    construction, not a new label.'
+  iteration_render_and_stop: 'Start x=(0,0). For 16 independent chains discard 64 iterations. In each chain repeat
+    65536 times: choose a retained map uniformly, replace x by its image, increment the corresponding pixel. Rasterize
+    the occupied support. For the gasket fixture set r=.5 exactly; use the same viewport for alternate renderers.'
+  pseudocode: |-
+    maps = sample_contracting_maps(profile, seed)
+    for chain in 1..16: x = (0,0)
+    repeat 64 + 65536: x = choose(maps)(x)
+    after burn: increment occupancy[pixel(x)]
+    return occupancy > 0
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; require ≥3 occupied quadrants of the fitted box, and box slope 0.8–1.98. For the gasket
+      reference alone compare slope to log(3)/log(2) within .18. At fourfold hit budget require aligned support
+      IoU ≥.92 with the baseline.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Exact for similarity profiles; the square-cell dimension is log(k)/log(n) for k retained cells
+    of an n×n grid with disjoint interiors. The rectangular-grid profile is self-affine; McMullen §1 proves its
+    dimension. The raster has a finite scaling interval.
+  cost_and_parallelism: O(H) map evaluations for H hits, O(N²) histogram memory. Batch chains on GPU and reduce
+    tiled histograms. Independent chains sample the same parent geometry.
+  within_class_variation: 'Locations of holes, row population, contractions and topology supply variation. Similarity
+    transforms preserve dimension. Use matched rotations; avoid crops that remove all macro-scale holes. Estimate
+    50–500 distinct parents at 256 px: 3×3 masks alone give far fewer after dihedral identification, whereas irregular
+    4×4 masks provide thousands of candidates.'
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Hutchinson1981_SelfSimilarity
+    role: research
+    summary: literature/affine-ifs/Hutchinson1981_SelfSimilarity.md
+    url: https://maths-people.anu.edu.au/~john/Assets/Research%20Papers/fractals_self-similarity.pdf
+  - key: McMullen1984_Carpets
+    role: research
+    summary: literature/affine-ifs/McMullen1984_Carpets.md
+    url: https://people.math.harvard.edu/~ctm/papers/home/text/papers/carpets/carpets.pdf
+  - key: Wolfram1983_CellularAutomata
+    role: research
+    summary: literature/affine-ifs/Wolfram1983_CellularAutomata.md
+    url: https://content.wolfram.com/sw-publications/2020/08/statistical-mechanics-cellular-automata.pdf
+  - key: Kataoka2020_FractalDB
+    role: research
+    summary: literature/affine-ifs/Kataoka2020_FractalDB.md
+    url: https://openaccess.thecvf.com/content/ACCV2020/papers/Kataoka_Pre-training_without_Natural_Images_ACCV_2020_paper.pdf
+  - key: Anderson2022_FractalPretraining
+    role: research
+    summary: literature/affine-ifs/Anderson2022_FractalPretraining.md
+    url: https://openaccess.thecvf.com/content/WACV2022/papers/Anderson_Improving_Fractal_Pre-Training_WACV_2022_paper.pdf
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  - key: Anderson2022_FractalCode
+    role: software
+    summary: literature/affine-ifs/Anderson2022_FractalCode.md
+    url: https://github.com/catalys1/fractal-pretraining
+  reference_implementations_and_licenses: Official PyTorch IFS sampler and pre-training implementation. MIT license.
+    [Anderson2022_FractalCode](../literature/affine-ifs/Anderson2022_FractalCode.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    triangle_r:
+    - 0.38
+    - 0.5
+    dust_r:
+    - 0.28
+    - 0.47
+    square_grid_sizes:
+    - 3
+    - 4
+    rectangle_grid:
+    - 4
+    - 3
+    chains: 16
+    burn: 64
+    hits_per_chain: 65536
+  estimated_distinct_parents:
+    low: 50
+    high: 500
+    measured: false
+    unit: parent at 256 px
+    conditions: 'Locations of holes, row population, contractions and topology supply variation. Similarity transforms
+      preserve dimension. Use matched rotations; avoid crops that remove all macro-scale holes. Estimate 50–500
+      distinct parents at 256 px: 3×3 masks alone give far fewer after dihedral identification, whereas irregular
+      4×4 masks provide thousands of candidates.'
+  pilot_label: affine-ifs
+- id: 2
+  slug: recursive-percolation
+  name: Recursive fractal percolation
+  status: candidate
+  rigor: statistical
+  spec: classes/02_recursive-percolation.md
+  aliases_and_boundary: Mandelbrot percolation, random recursive cutout. A cell makes fresh Bernoulli decisions
+    at every node; a fixed carpet repeats a single digit mask everywhere.
+  equation_latex: C=\bigcap_{j\ge0}C_j,\qquad C_{j+1}=\bigcup_{Q\in C_j}\ \bigcup_{a:B_{Q,a}=1}Q_a .
+  symbols_and_notation: Rewritten from Falconer–Grimmett p. L491. In the recurrence C_j denotes the collection of
+    retained level-j squares; in the intersection take their union. Q_a is one of M² equal children, B independently
+    Bernoulli(p).
+  documented_domain: Integer M≥2 and 0<p<1. Mean offspring M²p≤1 leads to almost sure extinction. Even the supercritical
+    regime can die out; p=1 fills the square. Connectivity has its own threshold.
+  parameter_sampler: Draw M from {2,3,4}, p uniformly [.65,.90]. Start with the unit square. Set depth floor(log(256)/log(M));
+    keep the seed and extinction count.
+  iteration_render_and_stop: Recursively split every live cell into M² children; independently retain each child
+    with probability p. Stop at depth, fill surviving leaf rectangles in a shared unit-square viewport, and return
+    the binary mask. Reject extinction and draw a new parent.
+  pseudocode: |-
+    active = [unit_square]
+    for level in 1..depth: active = [c for q in active for c in children(q,M) if U()<p]
+    reject if active empty
+    return union_of_filled_leaf_squares(active)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; 0.03–0.85 final mass fraction on unit square; at least 3 occupied root children; at levels
+      2 through depth keep at least two distinct nonempty child masks.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Conditional on survival the limit dimension is \(2+\log(p)/\log(M)\) almost surely. A finite
+    surviving prefix does not establish infinite survival.
+  cost_and_parallelism: Expected active work proportional to sum of (M²p)^j across depths; independent per parent
+    cell, GPU breadth-first compaction works well.
+  within_class_variation: 'Fresh masks per cell and retention probability alter void sizes. D4 transforms preserve
+    the square-grid law. Crops require a recorded level and a surviving ancestor. Estimate 1,000–10,000 parents:
+    after three levels many independent decisions remain visible; high p reduces diversity.'
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Falconer1991_FractalPercolation
+    role: research
+    summary: literature/recursive-percolation/Falconer1991_FractalPercolation.md
+    url: https://www.statslab.cam.ac.uk/~grg1000/papers/jphysa24-491.pdf
+  - key: Orgovanyi2025_MandelbrotPercolation
+    role: review
+    summary: literature/recursive-percolation/Orgovanyi2025_MandelbrotPercolation.md
+    url: https://link.springer.com/article/10.1007/s40687-025-00523-9
+  - key: Falconer2003_FractalGeometry
+    role: review
+    summary: literature/recursive-percolation/Falconer2003_FractalGeometry.md
+    url: https://doi.org/10.1002/0470013850
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    M_choices:
+    - 2
+    - 3
+    - 4
+    retention_p:
+    - 0.65
+    - 0.9
+    side: 256
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: 'Fresh masks per cell and retention probability alter void sizes. D4 transforms preserve the square-grid
+      law. Crops require a recorded level and a surviving ancestor. Estimate 1,000–10,000 parents: after three levels
+      many independent decisions remain visible; high p reduces diversity.'
+  pilot_label: recursive-percolation
+- id: 3
+  slug: weierstrass-graph
+  name: Classical Weierstrass graph
+  status: candidate
+  rigor: exact
+  spec: classes/03_weierstrass-graph.md
+  aliases_and_boundary: Lacunary cosine series. Its harmonic frequencies are locked to powers of an integer; this
+    distinguishes it from random-increment height profiles.
+  equation_latex: W_{\lambda,b}(x)=\sum_{n=0}^{\infty}\lambda^n\cos(2\pi b^n x).
+  symbols_and_notation: Shen §1, opening definition (notation as displayed, normalized typography). x is the horizontal
+    coordinate, b the integer frequency multiplier, λ the amplitude multiplier, n the harmonic index.
+  documented_domain: b≥2 and 1/b<λ<1 for the dimension theorem. With λb<1 the differentiated series converges uniformly.
+    Very high λ or b leaves substantial unresolved structure at image resolution.
+  parameter_sampler: b uniform in {2,3,4,5}. Draw target D uniformly [1.2,1.75], then λ=b^(D−2). Choose a domain
+    width w uniform [.3,1] and start u uniform [0,1); group all views of one (b,λ) in one split.
+  iteration_render_and_stop: At 4N samples on [u,u+w], sum harmonics only while b^n w≤N/2. Join neighboring samples
+    with a one-pixel final-width antialiased line. Fit vertical range with padding, record its scale. This is a
+    band-limited rendering of the infinite graph.
+  pseudocode: |-
+    for x in supersampled_interval: y[x] = sum(lambda^j * cos(2*pi*b^j*x) for j>=0 while b^j*w<=N/2)
+    return stroke(graph(x,y))
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C; ≥3 included frequencies, 0.5≤occupied horizontal span/N≤1 and vertical span≥0.35N. Confirm
+      a local maximum within one Fourier bin of at least two included frequencies using the unwindowed full-period
+      calibration fixture.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+    also_enforce_finite_values: true
+  fractal_properties: Theorem 1.1 proves Hausdorff dimension \(2+\log\lambda/\log b\) for the infinite graph. Every
+    finite trigonometric sum is smooth.
+  cost_and_parallelism: O(N log_b N) evaluations and O(N) temporary heights; parallel over columns and samples.
+  within_class_variation: 'Evenness and integer translation are exact symmetries; arbitrary rotation loses the interpretation
+    as a graph over x. Change λ, b and interval. Estimate 20–100 intrinsic shapes: four b values times about 5–25
+    perceptually resolved amplitudes. Count viewport offsets separately.'
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Shen2015_WeierstrassGraphs
+    role: research
+    summary: literature/weierstrass-graph/Shen2015_WeierstrassGraphs.md
+    url: https://arxiv.org/pdf/1505.03986
+  - key: Falconer2003_FractalGeometry
+    role: review
+    summary: literature/recursive-percolation/Falconer2003_FractalGeometry.md
+    url: https://doi.org/10.1002/0470013850
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    b_choices:
+    - 2
+    - 3
+    - 4
+    - 5
+    target_dimension:
+    - 1.2
+    - 1.75
+    viewport_width:
+    - 0.3
+    - 1.0
+    supersample: 4
+  estimated_distinct_parents:
+    low: 20
+    high: 100
+    measured: false
+    unit: parent at 256 px
+    conditions: 'Evenness and integer translation are exact symmetries; arbitrary rotation loses the interpretation
+      as a graph over x. Change λ, b and interval. Estimate 20–100 intrinsic shapes: four b values times about 5–25
+      perceptually resolved amplitudes. Count viewport offsets separately.'
+  pilot_label: weierstrass-graph
+- id: 4
+  slug: brownian-trace
+  name: Planar Brownian trace
+  status: candidate
+  rigor: statistical
+  spec: classes/04_brownian-trace.md
+  aliases_and_boundary: Planar Gaussian walk at sampled times, diffusion trace. A nearest-neighbor walk approaches
+    this law under diffusive rescaling. The full path revisits regions; deleting loops changes the target.
+  equation_latex: B_0=0,\qquad B_{t+h}-B_t\sim\mathcal N(0,hI_2).
+  symbols_and_notation: Rewritten from Pitman–Yor §1 (Brownian increments, independent components). B is a planar
+    position, t time, h>0 the increment, I₂ identity. Nonoverlapping increments are independent.
+  documented_domain: h>0, finite horizon T>0. Positive isotropic diffusivity rescales the path. Mark sample count
+    and interpolation, which set the lower cutoff.
+  parameter_sampler: Draw a fresh increment stream, T=1, n uniform integer [32768,131072], h=T/n. Use recorded starting
+    point (0,0). Do not obtain new parents by rescaling one stream.
+  iteration_render_and_stop: For j=1…n, draw two independent standard normals, add sqrt(h) times the vector to position.
+    Link consecutive positions; render trace occupancy. Use isotropic fit with margin. Store maximum step in pixel
+    units to flag unresolved interpolation.
+  pseudocode: |-
+    delta = normal_array(n,2) * sqrt(1/n)
+    path = [(0,0)] + prefix_sum(delta)
+    return stroke(path)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; require width/height between .25 and 4 before fitting and ≥80% of step lengths below
+      2 final pixels. Reject paths with one-pixel occupied count <2% of canvas.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Scaling in law \(B_{ct}\overset{d}{=}\sqrt c B_t\). The planar range has dimension two; Lawler–Schramm–Werner
+    prove 4/3 for its outer frontier. These are different observables.
+  cost_and_parallelism: O(n) random variates and raster work proportional to segment lengths. Use parallel prefix
+    sums over increments and independent trajectories.
+  within_class_variation: Isotropic rotations and reflections preserve the law; changing time horizon alone is a
+    scale change. Count fresh trajectories. Estimate 1,000–10,000 parents, from independent large-scale excursions
+    across time blocks; fitted diffuse blobs may collide under blur.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Pitman2018_BrownianGuide
+    role: review
+    summary: literature/brownian-trace/Pitman2018_BrownianGuide.md
+    url: https://arxiv.org/abs/1802.09679
+  - key: Lawler2001_BrownianFrontier
+    role: research
+    summary: literature/brownian-trace/Lawler2001_BrownianFrontier.md
+    url: https://archive.intlpress.com/site/pub/files/_fulltext/journals/mrl/2001/0008/0001/MRL-2001-0008-0001-a003.pdf
+  - key: Burkardt2012_BrownianSimulation
+    role: software
+    summary: literature/brownian-trace/Burkardt2012_BrownianSimulation.md
+    url: https://people.math.sc.edu/Burkardt/py_src/brownian_motion_simulation/brownian_motion_simulation.html
+  reference_implementations_and_licenses: Multidimensional Brownian simulation example. This archive states GNU
+    LGPL. [Burkardt2012_BrownianSimulation](../literature/brownian-trace/Burkardt2012_BrownianSimulation.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    horizon: 1
+    steps:
+    - 32768
+    - 131072
+    increment_law: independent Gaussian components
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: Isotropic rotations and reflections preserve the law; changing time horizon alone is a scale change.
+      Count fresh trajectories. Estimate 1,000–10,000 parents, from independent large-scale excursions across time
+      blocks; fitted diffuse blobs may collide under blur.
+  pilot_label: brownian-trace
+- id: 5
+  slug: multiplicative-cascade
+  name: Conservative multiplicative mass cascade
+  status: candidate
+  rigor: statistical
+  spec: classes/05_multiplicative-cascade.md
+  aliases_and_boundary: p-model, dyadic binomial measure. Every cell retains mass; the observable is a nonuniform
+    measure, unlike recursively deleting cells.
+  equation_latex: \tau(q)=-\log_2[p^q+(1-p)^q]+(d-1)(q-1).
+  symbols_and_notation: Meneveau–Sreenivasan 1991 §2.5.2 Eq. (2.37), p renames p₁, q is moment order and d spatial
+    dimension. For the planar implementation assign two weights p/2 and two (1−p)/2 in each 2×2 split; this is the
+    d=2 conservative specialization, derived here.
+  documented_domain: 0<p<1; p and 1−p have the same randomly permuted law, p=.5 uniform. The original 1987 fit uses
+    an unequal ratio about 7/3 in one-dimensional sections.
+  parameter_sampler: Draw p uniformly [.58,.84]. Unit initial mass, depth 8. Permute the four child weights independently
+    at every cell with a seeded RNG.
+  iteration_render_and_stop: Split mass multiplicatively until 256² leaves. Preserve raw masses m. Render log(m)
+    by the field mapping; check moments on raw positive masses before contrast mapping. Raster leaves without intercell
+    interpolation.
+  pseudocode: |-
+    mass = [1]
+    repeat 8: for each current cell v: children(v) = mass[v] * shuffle([p/2,p/2,(1-p)/2,(1-p)/2])
+    check sums before contrast mapping
+    return field(log(leaf_mass))
+  validity_filters:
+    provenance: proposed
+    tests: Field gate F; at each level total mass within 1e−8 of one in float64. At q=2,3 compare fitted slope of
+      log(sum m_i^q) against log(cell side) with the theoretical τ(q), error ≤.05. Require >4 distinct output levels.
+    shared_gates:
+      F: 'Raw field: all finite, nonzero variance, distinct 1st/99th percentiles. Display field: ≥5 occupied 8-bit
+        levels, histogram entropy ≥1.5 bits (base 2).'
+    also_enforce_finite_values: true
+  fractal_properties: The support is the whole square (dimension 2), with nonlinear τ(q) for p≠.5. Assigning independent
+    weights without enforcing conservation changes the measure.
+  cost_and_parallelism: O(N²) work and storage. Nodes at one depth are independent, with log₂N depth barriers on
+    a GPU.
+  within_class_variation: Randomly placed high-mass siblings control orientation and lacunarity; vary p without
+    replacing cluster morphology by contrast alone. D4 is invariant. Estimate 1,000–10,000 parents, as the top three
+    splits alone have six choices per parent; estimate depends strongly on the log display and p.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Meneveau1991_EnergyDissipation
+    role: research
+    summary: literature/multiplicative-cascade/Meneveau1991_EnergyDissipation.md
+    url: https://arxiv.org/abs/2606.27540
+  - key: Meneveau1987_SimpleCascade
+    role: research
+    summary: literature/multiplicative-cascade/Meneveau1987_SimpleCascade.md
+    url: https://doi.org/10.1103/PhysRevLett.59.1424
+  - key: Falconer2003_FractalGeometry
+    role: review
+    summary: literature/recursive-percolation/Falconer2003_FractalGeometry.md
+    url: https://doi.org/10.1002/0470013850
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    p:
+    - 0.58
+    - 0.84
+    depth: 8
+    dimension: 2
+    children_per_split: 4
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: Randomly placed high-mass siblings control orientation and lacunarity; vary p without replacing
+      cluster morphology by contrast alone. D4 is invariant. Estimate 1,000–10,000 parents, as the top three splits
+      alone have six choices per parent; estimate depends strongly on the log display and p.
+  pilot_label: multiplicative-cascade
+- id: 6
+  slug: directed-drainage
+  name: Directed coalescing drainage network
+  status: candidate
+  rigor: statistical
+  spec: classes/06_directed-drainage.md
+  aliases_and_boundary: Scheidegger river network. Downstream flow is directed and merges; each site chooses one
+    successor regardless of global network energy.
+  equation_latex: f(x,y)=(x+\epsilon_{x,y},y+1),\quad \Pr(\epsilon_{x,y}=+1)=\Pr(\epsilon_{x,y}=-1)=1/2,\quad A(v)=1+\sum_{u:f(u)=v}A(u).
+  symbols_and_notation: Rewritten from Dodds–Rothman §IV and Fig. 2, with a derived area accumulator. (x,y) is a
+    site of the tilted square lattice (x+y even), f a successor, ε its random direction, A the upstream area in
+    unit cells.
+  documented_domain: Independent equiprobable directions, periodic lateral boundary. Directional bias changes the
+    sampling law. All edges together draw an almost solid lattice.
+  parameter_sampler: Use 256 rows and even width 512, evaluate only the even-parity sites. Change the arrow seed.
+    Select area threshold integer 8–48 to expose major channels.
+  iteration_render_and_stop: Initialize A=1 on valid sites. Sweep rows from top to bottom, add A to chosen successor
+    modulo width. Draw edges whose upstream endpoint has A≥threshold; split wrapping edges at seam. View 256×256
+    central window at unit aspect. Save all arrows and areas or hashes.
+  pseudocode: |-
+    A[valid_sites] = 1
+    for each row in downstream order: for v in row: f[v] = random_downward_diagonal(v)
+    A[f[v]] += A[v] unless v is in last row
+    return draw_links_where(A>=threshold)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; skeleton must contain ≥8 vertices with indegree 2 inside crop, no directed cycle, outdegree≤1.
+      Check sum of last-row areas equals all sites upstream including that row before cropping.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Statistical self-affinity of directed basins; the paper distinguishes small, intermediate
+    and finite-size regimes in Hack scaling. A drainage-area exponent differs from box dimension of the thresholded
+    image.
+  cost_and_parallelism: O(N²) time and space, one parallel row per step, incoming contributions gathered from two
+    upstream sites.
+  within_class_variation: 'Horizontal reflection and translation on cylinder preserve the law. Keep a common downstream
+    orientation for mechanistic comparisons and rotate all mechanism types only in a separate invariance experiment.
+    Estimate 1,000–10,000 networks: many independent source areas aggregate into distinct tributary trees.'
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Dodds2001_RiverGeometry
+    role: research
+    summary: literature/directed-drainage/Dodds2001_RiverGeometry.md
+    url: https://pdodds.w3.uvm.edu/research/papers/years/2001/dodds2001a.pdf
+  - key: Carraro2020_ChannelNetworks
+    role: research
+    summary: literature/directed-drainage/Carraro2020_ChannelNetworks.md
+    url: https://www.emanuelfronhofer.net/uploads/4/1/4/6/41461481/carraro2020.pdf
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    rows: 256
+    width: 512
+    threshold_area:
+    - 8
+    - 48
+    left_probability: 0.5
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: 'Horizontal reflection and translation on cylinder preserve the law. Keep a common downstream orientation
+      for mechanistic comparisons and rotate all mechanism types only in a separate invariance experiment. Estimate
+      1,000–10,000 networks: many independent source areas aggregate into distinct tributary trees.'
+  pilot_label: directed-drainage
+- id: 7
+  slug: critical-percolation
+  name: Critical site-percolation clusters
+  status: candidate
+  rigor: statistical
+  spec: classes/07_critical-percolation.md
+  aliases_and_boundary: Bernoulli percolation on the square lattice. Connected mass at fixed occupation is distinct
+    from independent recursive thinning and from priority-based invasion. Static versus invasion overlap is a high-priority
+    test.
+  equation_latex: X_v=\mathbf1\{U_v<p\},\qquad C_*=\arg\max_{C\in{\cal C}_4(X)}|C|.
+  symbols_and_notation: Rewritten Bernoulli version of Newman–Ziff pp. 4104–05. U_v are independent Uniform[0,1),
+    p the occupation probability, C₄ the four-neighbor occupied components, C_* a largest component, |C| site count.
+  documented_domain: p∈[0,1]. On the square site lattice the authors estimate p_c=0.59274621(13). That number changes
+    with lattice and site versus bond occupation.
+  parameter_sampler: Fix p=.59274621 and N=256; seed supplies variation. Generate an open-boundary square, no wrap,
+    and break largest-component ties by lexicographically smallest occupied coordinate.
+  iteration_render_and_stop: Draw occupancy; label components by flood fill or union–find; render only C_* on the
+    original square. Keep the full mask for auditing. No spanning condition unless a separate conditional stratum
+    is recorded.
+  pseudocode: |-
+    X = uniform_array(N,N) < p
+    labels = components4(X, wrap=false)
+    return mask(largest_component(labels))
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S with span measured before fitting; one four-connected component; largest cluster spans
+      ≥.45N in at least one axis. Track the acceptance bias by retaining original size/spanning histograms.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Critical clusters have ensemble mass scaling; expected 2D mass exponent 91/48 (review). At
+    finite N a particular cluster may have a very different fitted slope. A hull or accessible perimeter carries
+    other exponents.
+  cost_and_parallelism: O(N²) expected for flood fill, union–find near linear; GPU connected-components algorithms
+    or batch parallelism.
+  within_class_variation: 'Fresh occupancy fields supply parents. D4 preserves the square-lattice law. Tight zoom
+    can lose cluster context. Estimate 1,000–10,000 parents: independent macroscopic holes and necks in large samples;
+    record how span selection narrows spread.'
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Newman2000_Percolation
+    role: research
+    summary: literature/critical-percolation/Newman2000_Percolation.md
+    url: https://arxiv.org/abs/cond-mat/0005264
+  - key: Saberi2015_PercolationReview
+    role: review
+    summary: literature/critical-percolation/Saberi2015_PercolationReview.md
+    url: https://arxiv.org/abs/1504.02898
+  - key: Newman2001_PercolationCode
+    role: software
+    summary: literature/critical-percolation/Newman2001_PercolationCode.md
+    url: https://websites.umich.edu/~mejn/percolation/index.html
+  reference_implementations_and_licenses: C implementation of random-order sampling and weighted union. [Newman2001_PercolationCode](../literature/critical-percolation/Newman2001_PercolationCode.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    site_p: 0.59274621
+    side: 256
+    neighbors: 4
+    boundary: open
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: 'Fresh occupancy fields supply parents. D4 preserves the square-lattice law. Tight zoom can lose
+      cluster context. Estimate 1,000–10,000 parents: independent macroscopic holes and necks in large samples;
+      record how span selection narrows spread.'
+  pilot_label: percolation-cluster-mass
+  pilot_decision: Pool mass-mask output at matched density pending replication; preserve generator ID.
+- id: 8
+  slug: quadratic-escape
+  name: Quadratic complex escape sets
+  status: candidate
+  rigor: limited-scale
+  spec: classes/08_quadratic-escape.md
+  aliases_and_boundary: Mandelbrot parameter plane and quadratic Julia dynamical planes. One iteration family with
+    two recorded plane roles; local resemblance can be asymptotically exact at particular Misiurewicz parameters.
+  equation_latex: P_c(z)=z^2+c,\qquad K_c=\{z:\sup_n|P_c^n(z)|<\infty\},\quad J_c=\partial K_c .
+  symbols_and_notation: Shishikura introduction; iterated-set definitions rewritten. z is the complex state, c a
+    complex parameter, P_c^n the nth iterate, K_c filled Julia set, J_c its boundary. M selects c for which 0 has
+    bounded orbit.
+  documented_domain: z,c complex. c=0 gives a round Julia boundary, c=−2 a line segment. M boundary has Hausdorff
+    dimension exactly 2; this alone does not satisfy a noninteger-dimension criterion. Generic does not mean every
+    parameter.
+  parameter_sampler: 'Equal plane strata. Parameter plane: scout a 512-square grid over [−2.25,.75]×[−1.5,1.5],
+    mix adjacent escaped/unresolved cells as candidate centers; draw window widths log-uniform [.04,1.5]. Julia:
+    draw c in [−1.4,.35]×[−.75,.75], view width 3.2 centered at 0. Reject by image tests.'
+  iteration_render_and_stop: For each pixel set z=0 and c=pixel in parameter plane, or z=pixel and fixed c in dynamical
+    plane. Iterate until |z|>max(2,|c|+1) or 512 steps. Repeat at 1024; threshold terminal nonescape and render
+    inside/outside interface (one-pixel morphological boundary). Unresolved pixels are a finite-budget proxy.
+  pseudocode: |-
+    for pixel in viewport: (z,c) = (0,pixel) if parameter_plane else (pixel,parent_c)
+    repeat T or until escaped: z = z*z + c
+    inside[pixel] = did_not_escape
+    return boundary4(inside)
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C; 0.01–0.95 unresolved fraction before edge extraction; boundary at budgets 512 and 1024
+      must have symmetric mean nearest-edge distance ≤1.5 pixels. Reject round fixture using boundary perimeter/convex-hull
+      perimeter <1.1.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+    also_enforce_finite_values: true
+  fractal_properties: Tan proves local asymptotic similarity at Misiurewicz points. General viewports have no universal
+    exact similarity or fitted scale range. Apply limited-scale gate L to their boundaries; theorem applies to an
+    infinite limit.
+  cost_and_parallelism: O(N²T) complex steps with early bailout. Pixel-parallel GPU, warp divergence near boundaries.
+  within_class_variation: c and boundary neighborhoods drive shape. Conjugating both coordinates and c preserves
+    the family; viewport rotations are augmentations. Group one Julia parameter or nested parameter-plane neighborhoods
+    in one split. Estimate 100–1,000 parents after clustering neighborhoods; a thousand zoom frames on one filament
+    are one parent.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Shishikura1998_MandelbrotBoundary
+    role: research
+    summary: literature/quadratic-escape/Shishikura1998_MandelbrotBoundary.md
+    url: https://arxiv.org/abs/math/9201282
+  - key: Tan1990_LocalSimilarity
+    role: research
+    summary: literature/quadratic-escape/Tan1990_LocalSimilarity.md
+    url: https://www.math.univ-angers.fr/~tanlei/papers/similarityMJ.pdf
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  - key: SageMath2026_ComplexDynamics
+    role: software
+    summary: literature/quadratic-escape/SageMath2026_ComplexDynamics.md
+    url: https://github.com/sagemath/sage/blob/develop/src/sage/dynamics/complex_dynamics/mandel_julia.py
+  reference_implementations_and_licenses: Reference parameter-plane and dynamical-plane plots. Original Sage code
+    uses GPLv2 or later. [SageMath2026_ComplexDynamics](../literature/quadratic-escape/SageMath2026_ComplexDynamics.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    degree: 2
+    plane_roles:
+    - parameter
+    - dynamical
+    parameter_window_width:
+    - 0.04
+    - 1.5
+    julia_real_c:
+    - -1.4
+    - 0.35
+    julia_imag_c:
+    - -0.75
+    - 0.75
+    iteration_caps:
+    - 512
+    - 1024
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: c and boundary neighborhoods drive shape. Conjugating both coordinates and c preserves the family;
+      viewport rotations are augmentations. Group one Julia parameter or nested parameter-plane neighborhoods in
+      one split. Estimate 100–1,000 parents after clustering neighborhoods; a thousand zoom frames on one filament
+      are one parent.
+  pilot_label: quadratic-escape
+- id: 9
+  slug: newton-basins
+  name: Polynomial Newton basin boundaries
+  status: candidate
+  rigor: limited-scale
+  spec: classes/09_newton-basins.md
+  aliases_and_boundary: Newton fractals. Root-attraction basins arise from a rational iteration. Escape under a
+    quadratic map has a different classification event.
+  equation_latex: N_p(z)=z-\frac{p(z)}{p'(z)} .
+  symbols_and_notation: Hubbard–Schleicher–Sutherland §1, normalized typography. p is a complex polynomial, p′ its
+    derivative, z the pixel's iterated state. Each simple zero is an attracting fixed point.
+  documented_domain: Source treats degree d≥2 after normalization with roots in unit disk. Two-root examples can
+    give smooth boundaries. Repeated or nearly coincident roots compromise basin classification.
+  parameter_sampler: d uniform integer 3–6. Draw d distinct roots uniformly in unit disk (radius sqrt(U), angle
+    2πV), reject min separation <.22. Use monic product p; width 3.4 around mean root. Regular polygons form deterministic
+    unit tests.
+  iteration_render_and_stop: Per pixel iterate up to 100 times. Test distance to closest known root <1e−6 before
+    dividing. If |p′|<1e−12 or |z|>1e12 label unresolved. Record root ID. Draw edges separating two resolved IDs,
+    without imposing an arbitrary palette ordering. Repeat at 200 steps for convergence.
+  pseudocode: |-
+    for pixel: z = pixel
+    while iter<cap and far_from_roots(z) and valid_derivative(z): z -= poly(z)/derivative(z)
+    assign nearest root only if tolerance met
+    return resolved_label_boundaries()
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C and L; ≥3 basins each ≥.03 of canvas, unresolved <.02, 100/200-step resolved assignments
+      agree on ≥.98 of all pixels. Reject repeated-root configurations.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+      L: 'Finite-scale screen on named binary support or feature boundaries: use box sizes 2,4,8,16,32 final pixels,
+        fit log mean occupied boxes vs log reciprocal side over ≥4 consecutive sizes with slope in (1.02,1.98),
+        R²≥.95 and first/last local slopes differing by ≤.4. Log chosen interval in pixels and units. Recheck at
+        512; this gate can accept smooth textures and reject real fractals. For fields use the named variogram/PSD
+        test instead.'
+    also_enforce_finite_values: true
+  fractal_properties: Boundaries depend on p. The source proves a root-finding starting-set theorem; it does not
+    prove one noninteger dimension for every accepted polynomial. Matched finite-scale tests are necessary for this
+    profile.
+  cost_and_parallelism: O(dN²T) using Horner evaluation of p and p′. GPU pixel parallel; record unresolved separately.
+  within_class_variation: Relative root geometry drives diversity. Translation, rotation and uniform scaling of
+    roots conjugate the map. Quotient them before splitting; root permutation has no visual meaning. Estimate 100–1,000
+    parents from the two or more real shape degrees left for d≥3 after similarities.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Hubbard2001_NewtonRoots
+    role: research
+    summary: literature/newton-basins/Hubbard2001_NewtonRoots.md
+    url: https://pi.math.cornell.edu/~hubbard/NewtonInventiones.pdf
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    degree_integer:
+    - 3
+    - 6
+    root_disk_radius: 1
+    min_separation: 0.22
+    root_tolerance: 1.0e-06
+    iteration_caps:
+    - 100
+    - 200
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: Relative root geometry drives diversity. Translation, rotation and uniform scaling of roots conjugate
+      the map. Quotient them before splitting; root permutation has no visual meaning. Estimate 100–1,000 parents
+      from the two or more real shape degrees left for d≥3 after similarities.
+  pilot_label: newton-basins
+- id: 10
+  slug: branching-grammar
+  name: Bracketed branching grammars
+  status: candidate
+  rigor: exact
+  spec: classes/10_branching-grammar.md
+  aliases_and_boundary: Deterministic and stochastic bracketed L-systems. Stack restoration makes branching botanical
+    topology explicit. Unbranched strings reproducing an affine fixture belong to that fixture.
+  equation_latex: F\ \longrightarrow\ F[+F]F[-F]F .
+  symbols_and_notation: Prusinkiewicz–Lindenmayer Fig. 1.24a. F advances and draws one internode, + and − turn by
+    opposite angles δ, brackets save and restore position and heading. Axiom F; replacement is parallel.
+  documented_domain: Fig. 1.24a uses five derivations and δ=25.7°. Repeated trunk geometry has three inline F steps
+    and two side shoots per replacement. Coincident or near-parallel shoots become degenerate near δ=0.
+  parameter_sampler: 'Equal profile choice between Fig. 1.24a and 1.24b (replacement F[+F]F[-F][F], δ=20° in the
+    book). Draw δ uniformly 15°–42° and integer depth 3–6. Optional stochastic stratum: at each F choose a or b
+    with a parent probability .2–.8; record as an inferred sampler.'
+  iteration_render_and_stop: Expand from axiom F to depth; stream terminal symbols with a stack. Start at origin
+    pointing up, unit segment length. Record all segments, then fit uniformly with margin and rasterize; remove
+    duplicated overlapping segments before degree tests.
+  pseudocode: |-
+    stream = expand_parallel(axiom, rules, depth)
+    for token in stream: F -> draw_forward; '+'/'-' -> turn; '[' -> push_pose; ']' -> restore_pose
+    return stroke(all_segments)
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C; ≥8 distinct branch junctions, ≥8 terminal tips, max depth of turtle stack ≥2, and transverse
+      span ≥.15 of total height in the unrotated frame.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+    also_enforce_finite_values: true
+  fractal_properties: Fixed single productions recursively generate scaled component shapes when trunk length is
+    renormalized (inference). Exact tag is for deterministic fixed geometry; stochastic mixing is a candidate statistical
+    profile. No universal noninteger dimension follows from the grammar or topology alone.
+  cost_and_parallelism: O(5^g) symbols for five F successors and g generations, O(g) streamed recursion. CPU turtle
+    is simple; batch independent plants on GPU.
+  within_class_variation: Branch angle and production choices alter angles and subtree imbalance. Rigid rotations
+    are image augmentations; a vertical tropism would privilege up. Estimate 20–80 deterministic parents plus 100–1,000
+    stochastic parents if the latter pass scaling tests. Depth variants alone share ancestry.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Prusinkiewicz1990_AlgorithmicBeauty
+    role: research
+    summary: literature/branching-grammar/Prusinkiewicz1990_AlgorithmicBeauty.md
+    url: https://algorithmicbotany.org/papers/abop/abop-ch1.pdf
+  - key: OpenAlea2026_LPy
+    role: software
+    summary: literature/branching-grammar/OpenAlea2026_LPy.md
+    url: https://github.com/openalea/lpy/blob/master/README.rst
+  reference_implementations_and_licenses: L-system interpreter and turtle implementation. README specifies CeCILL
+    licensing. [OpenAlea2026_LPy](../literature/branching-grammar/OpenAlea2026_LPy.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    profiles:
+    - 1.24a
+    - 1.24b
+    angle_degrees:
+    - 15
+    - 42
+    depth:
+    - 3
+    - 6
+    stochastic_a_probability:
+    - 0.2
+    - 0.8
+  estimated_distinct_parents:
+    low: 20
+    high: 80
+    measured: false
+    unit: parent at 256 px
+    conditions: Branch angle and production choices alter angles and subtree imbalance. Rigid rotations are image
+      augmentations; a vertical tropism would privilege up. Estimate 20–80 deterministic parents plus 100–1,000
+      stochastic parents if the latter pass scaling tests. Depth variants alone share ancestry.
+  pilot_label: branching-grammar
+- id: 11
+  slug: henon-map
+  name: Hénon quadratic folding map
+  status: candidate
+  rigor: statistical
+  spec: classes/11_henon-map.md
+  aliases_and_boundary: Hénon attractor. A single invertible dissipative planar map repeatedly folds trajectories;
+    random map choices in an IFS generate a different invariant measure.
+  equation_latex: x_{i+1}=y_i+1-a x_i^2,\qquad y_{i+1}=b x_i .
+  symbols_and_notation: Hénon, abstract and Eq. (2), typographical normalization. x_i,y_i are state coordinates
+    at index i; a sets curvature, b coupling and absolute Jacobian determinant |b|.
+  documented_domain: The primary experiment uses a=1.4, b=.3. |b|<1 contracts area and does not ensure bounded chaotic
+    trajectories. Periodic windows, escaping initial conditions and stable cycles occur.
+  parameter_sampler: Half of trials use a uniform [1.34,1.42], b uniform [.26,.32]; half use [1.37,1.41]×[.29,.31].
+    Anchor fixture at (1.4,.3), start (0,0). Reject and resample divergent/periodic trials.
+  iteration_render_and_stop: Apply simultaneous updates, reject nonfinite or norm>1e4, discard first 4096 steps,
+    retain 131072. Bin states into a 2D histogram with isotropic fit. Render occupied support or fixed log-density
+    stratum.
+  pseudocode: |-
+    (x,y) = (0,0)
+    for i in 1..135168: (x,y) = (1+y-a*x*x,b*x)
+    reject divergence
+    if i>4096: keep(x,y)
+    return histogram(retained_points)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S, ≥512 nonempty bins, effective occupied bins 1/sum(p_i²) ≥150 (p_i normalized hit frequencies).
+      Require split-half histograms at 32² to have total variation ≤.18 to detect transient states.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: The classic attractor exhibits fine splitting; correlation-sum measurements concern the invariant
+    measure, distinct from a proof of Hausdorff dimension for the chosen (a,b). Fit ranges must be checked for new
+    parameters. Grassberger–Procaccia Table I reports correlation exponents 1.21±.01 and 1.25±.02 at the classic
+    parameter pair.
+  cost_and_parallelism: O(T) sequential updates per orbit; many parameter pairs run independently on GPU. Deterministic
+    restarts on the same attractor do not create distinct parents.
+  within_class_variation: Vary folding and damping, record reflected/rotated display as augmentation; coordinate
+    swaps are not symmetries of the stated map. Estimate 10–60 visually distinct whole-attractor parents over this
+    narrow accepted band; close-by parameter values and seeds commonly collide.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Henon1976_StrangeAttractor
+    role: research
+    summary: literature/henon-map/Henon1976_StrangeAttractor.md
+    url: https://doi.org/10.1007/BF01608556
+  - key: Grassberger1983_Strangeness
+    role: research
+    summary: literature/henon-map/Grassberger1983_Strangeness.md
+    url: https://doi.org/10.1016/0167-2789(83)90298-1
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  - key: Datseris2023_DimensionEstimators
+    role: review
+    summary: literature/henon-map/Datseris2023_DimensionEstimators.md
+    url: https://arxiv.org/abs/2109.05937
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    broad_a:
+    - 1.34
+    - 1.42
+    broad_b:
+    - 0.26
+    - 0.32
+    narrow_a:
+    - 1.37
+    - 1.41
+    narrow_b:
+    - 0.29
+    - 0.31
+    burn: 4096
+    retained: 131072
+  estimated_distinct_parents:
+    low: 10
+    high: 60
+    measured: false
+    unit: parent at 256 px
+    conditions: Vary folding and damping, record reflected/rotated display as augmentation; coordinate swaps are
+      not symmetries of the stated map. Estimate 10–60 visually distinct whole-attractor parents over this narrow
+      accepted band; close-by parameter values and seeds commonly collide.
+  pilot_label: henon-map
+- id: 12
+  slug: nonlinear-flame
+  name: Nonlinear iterated-function flames
+  status: provisional
+  rigor: limited-scale
+  spec: classes/12_nonlinear-flame.md
+  aliases_and_boundary: Grayscale fractal flames. The nonlinear warp is part of the feedback map. Purely affine
+    variations collapse to affine IFS; postprocessing a histogram alone is a rendering choice.
+  equation_latex: F_i(x,y)=\sum_j v_{ij}V_j(a_i x+b_i y+c_i,\ d_i x+e_i y+f_i).
+  symbols_and_notation: Draves–Reckase §3. F_i is a selectable transform; six coefficients form its affine pre-map,
+    v_ij are variation weights, V_j the nonlinear basis functions. Use V₀(u,v)=(u,v) and V₁(u,v)=(sin u,sin v).
+  documented_domain: Variation coefficients in the technical report cover wider, sometimes singular maps. No guaranteed
+    fractal subset is stated for all flames. The provided slice has no poles and is globally Lipschitz contractive.
+  parameter_sampler: Draw 3–5 maps, weight w_i uniform [.55,.95] for V₁, 1−w_i for V₀. Linear part s_i times rotation
+    of uniform angle, s_i uniform [.5,.87], two translation coordinates uniform [−2,2]. Choose maps uniformly. Require
+    max difference between nonlinear and affine output >.2 on a 5×5 grid over [−1,1]².
+  iteration_render_and_stop: Start 32 chains at 0, discard 128 iterations each; accumulate 32768 more per chain.
+    Fit on pilot points then accumulate held-out points. Display log1p density with global conventions. Save raw
+    integer histogram for scaling tests.
+  pseudocode: |-
+    for each chain: x = (0,0)
+    for each step: i = uniform_map(); u = A[i]*x+t[i]; x = (1-w[i])*u+w[i]*sin(u)
+    bin only after burn
+    return log_density(hits)
+  validity_filters:
+    provenance: proposed
+    tests: Density gate H and L on the positive support; ≥1% of hits outside densest 1% of occupied bins; compare
+      with paired affine-only control. Exclude pair if 32² normalized-histogram total variation <.12.
+    shared_gates:
+      H: 'Raw hit histogram: ≥256 occupied bins, maximum bin <0.10 of total hits, and no cropping of >2% hits unless
+        explicitly specified. Use positive support for geometric diagnostics.'
+      L: 'Finite-scale screen on named binary support or feature boundaries: use box sizes 2,4,8,16,32 final pixels,
+        fit log mean occupied boxes vs log reciprocal side over ≥4 consecutive sizes with slope in (1.02,1.98),
+        R²≥.95 and first/last local slopes differing by ≤.4. Log chosen interval in pixels and units. Recheck at
+        512; this gate can accept smooth textures and reject real fractals. For fields use the named variogram/PSD
+        test instead.'
+    also_enforce_finite_values: true
+  fractal_properties: A bounded invariant set follows for this contractive slice; nonlinear maps need not be similarities.
+    The original report gives a renderer, not a universal dimension or scaling interval.
+  cost_and_parallelism: O(Hm_v) for H hits and m_v active variations; histogram atomics with independent GPU chains.
+  within_class_variation: Nonlinear warp strength and translated input phase affect curvature; affine-only controls
+    are useful adversarial neighbors. Palette, gamma and color-only changes carry no label. Estimate 100–1,000 visually
+    distinct parents given multiple independent maps, contingent on strength and duplication screens.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Draves2008_FlameAlgorithm
+    role: research
+    summary: literature/nonlinear-flame/Draves2008_FlameAlgorithm.md
+    url: https://flam3.com/flame_draves.pdf
+  - key: Draves2008_Flam3
+    role: software
+    summary: literature/nonlinear-flame/Draves2008_Flam3.md
+    url: https://github.com/scottdraves/flam3
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  reference_implementations_and_licenses: Nonlinear variations and density renderer. Project identifies GPL-3.0
+    licensing. [Draves2008_Flam3](../literature/nonlinear-flame/Draves2008_Flam3.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    map_count:
+    - 3
+    - 5
+    sin_weight:
+    - 0.55
+    - 0.95
+    scale:
+    - 0.5
+    - 0.87
+    translation_per_axis:
+    - -2
+    - 2
+    chains: 32
+    burn: 128
+    hits_per_chain: 32768
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: Nonlinear warp strength and translated input phase affect curvature; affine-only controls are useful
+      adversarial neighbors. Palette, gamma and color-only changes carry no label. Estimate 100–1,000 visually distinct
+      parents given multiple independent maps, contingent on strength and duplication screens.
+  pilot_label: null
+- id: 13
+  slug: graph-directed-ifs
+  name: Graph-directed similarity sets
+  status: candidate
+  rigor: exact
+  spec: classes/13_graph-directed-ifs.md
+  aliases_and_boundary: Recurrent IFS, graph-directed construction. Current state restricts which copies can follow;
+    if the restrictions have identical geometric effect, collapse to affine IFS.
+  equation_latex: K_i=\bigcup_{(i,j)\in G}T_{i,j}(K_j).
+  symbols_and_notation: Mauldin–Williams Thm. 1 Eq. (3). G is the directed graph of admissible transitions, K_i
+    the compact component at state i, T_i,j the edge contraction into the i-domain. Use the following finite-state,
+    edge-labelled specialization.
+  documented_domain: Finite graph, positive similarity ratios <1, compatible nonoverlapping interiors. For irreducible
+    graph, dimension s solves spectral radius ρ(A_s)=1 with entries summing edge ratios raised to s. Equal unrestricted
+    rows can erase state dependence.
+  parameter_sampler: Use lattice of four quadrants labelled 0,1,2,3 in row-major order. States A,B. A has child
+    digits {0,1,3} leading respectively to {A,B,A}; B has {0,2} leading to {B,A}. Apply a random permutation of
+    digit names separately in each row; optionally add one unused B digit leading to B. Retain topology and perms
+    as parent. For comparison, the two rows occupy the common unit-square frame. Child interiors are disjoint within
+    each row.
+  iteration_render_and_stop: Start at (A,unit square). Follow allowed digit edges, compose half-size quadrant transforms
+    from outside inward. At depth 8 fill each live pixel; display component A only. Record counts by end state.
+    Multiple edges between two states use distinct digits and may equivalently be encoded with additional states.
+  pseudocode: |-
+    nodes = [(A,unit_square)]
+    repeat 8: nodes = [(j, quadrant(q,d)) for (i,q) in nodes for (d,j) in outgoing[i]]
+    return union_of_boxes(nodes)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; density in at least two first-level cells, two different depth-two masks after orientation-preserving
+      digit alignment. Reject affine replay if a fixed digit mask repeated at every node reproduces output (or maximum
+      aligned IoU≥.94).
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Exact graph recursion, separated interiors. For unmodified adjacency ((2,1),(1,1)), dimension
+    is log₂((3+sqrt(5))/2); extra B self-edge changes the spectral radius.
+  cost_and_parallelism: O(number of visited nodes), at most O(4^g) for depth g. Batch node expansion by depth on
+    GPU; a digit lookup per pixel is an alternative.
+  within_class_variation: Compatibility and digit assignment change repeated neighborhoods. D4 of whole support
+    preserves equivalence. Estimate 10–100 after quotienting permutations and symmetry; this small grammar can exhaust
+    its recognizable forms. Test against affine mixtures before assigning a training label.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Mauldin1988_GraphDirected
+    role: research
+    summary: literature/graph-directed-ifs/Mauldin1988_GraphDirected.md
+    url: https://sites.math.unt.edu/~mauldin/papers/no67.pdf
+  - key: Hutchinson1981_SelfSimilarity
+    role: research
+    summary: literature/affine-ifs/Hutchinson1981_SelfSimilarity.md
+    url: https://maths-people.anu.edu.au/~john/Assets/Research%20Papers/fractals_self-similarity.pdf
+  - key: Falconer2003_FractalGeometry
+    role: review
+    summary: literature/recursive-percolation/Falconer2003_FractalGeometry.md
+    url: https://doi.org/10.1002/0470013850
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    depth: 8
+    child_scale: 0.5
+    states:
+    - A
+    - B
+    state_A_children: 3
+    state_B_children:
+    - 2
+    - 3
+  estimated_distinct_parents:
+    low: 10
+    high: 100
+    measured: false
+    unit: parent at 256 px
+    conditions: Compatibility and digit assignment change repeated neighborhoods. D4 of whole support preserves
+      equivalence. Estimate 10–100 after quotienting permutations and symmetry; this small grammar can exhaust its
+      recognizable forms. Test against affine mixtures before assigning a training label.
+  pilot_label: graph-directed-ifs
+- id: 14
+  slug: apollonian-packing
+  name: Apollonian circle packings
+  status: candidate
+  rigor: exact
+  spec: classes/14_apollonian-packing.md
+  aliases_and_boundary: Descartes reflections, tangent-circle gap filling, particular Möbius/inversion limit sets.
+    Each new circle is tangent to three previous ones, furnishing an explicit boundary against generic inversion
+    fractals.
+  equation_latex: b'_i=2\sum_{j\ne i} b_j-b_i,\qquad w'_i=2\sum_{j\ne i}w_j-w_i,\qquad w_j=b_j z_j .
+  symbols_and_notation: Rewritten coordinate action of a Descartes reflection from Graham et al. §3. b_j is signed
+    curvature (negative enclosing circle), z_j complex center and w_j curvature times center. Replace circle i;
+    primes denote its other solution.
+  documented_domain: A valid oriented Descartes quadruple with mutually tangent circles. Use bounded packings, exclude
+    lines in the renderer. A negative enclosing bend is essential.
+  parameter_sampler: Unit enclosing circle at 0 with b=−1. Pick s uniform [.2,.8]. Internally tangent circles of
+    radii s and t=1−s have real centers s−1 and s. Third inner curvature b=−1+1/s+1/t (the square-root Descartes
+    term vanishes). Put r=1/b, x=((s+r)^2−(t+r)^2+1)/2+s−1, y=sqrt(max(0,(s+r)^2−(x−s+1)^2)). Use upper solution
+    x+iy as fourth center.
+  iteration_render_and_stop: Draw initial circles as narrow circumferences. Breadth-first reflect each index except
+    immediate inverse; keep new positive circle only if radius≥0.6 final pixels. At the root reflect all four indices;
+    after first step prune only smaller descendant gaps. Deduplicate centers and radii within 1e−8. Cap at 200000
+    nodes and reject capped cases. Render on unit-disk frame.
+  pseudocode: |-
+    queue = [(root_quadruple,none)]
+    while queue: pop (q,previous)
+    for i != previous: child = reflect_bend_and_center(q,i)
+    if new circle meets size cutoff: draw and enqueue(child,i)
+    return contour_union()
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C; ≥35 resolved circles, ≥4 distinct dyadic radius bins; for each generated circle check three
+      signed tangencies abs(|z−z_j|−|1/b+1/b_j|)<1e−7 in unit coordinates. Reject numerical failure.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+    also_enforce_finite_values: true
+  fractal_properties: The residual gasket has noninteger dimension about 1.3057. Individual circumferences and their
+    countable union have dimension 1; closure of the infinite circle boundaries is the relevant set. Filling all
+    disk interiors hides it.
+  cost_and_parallelism: Output-sensitive O(K) candidate reflections before rasterization, K retained circles. Batched
+    gap expansion is parallel; local writes to contours dominate.
+  within_class_variation: Vary s; s and 1−s are mirror-related. A Möbius map preserves tangency and changes Euclidean
+    radii; count it as a view of the same parent. Estimate 10–50 globally distinct shapes for this one-parameter
+    root sampler. Deep zooms share parent IDs.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Graham2005_ApollonianGroup
+    role: research
+    summary: literature/apollonian-packing/Graham2005_ApollonianGroup.md
+    url: https://mathweb.ucsd.edu/~ronspubs/05_03_apollonian.pdf
+  - key: Oh2014_ApollonianDynamics
+    role: review
+    summary: literature/apollonian-packing/Oh2014_ApollonianDynamics.md
+    url: https://gauss.math.yale.edu/~ho2/doc/Takagi_2013_Final.pdf
+  - key: Apollonius2026_TangentSolver
+    role: software
+    summary: literature/apollonian-packing/Apollonius2026_TangentSolver.md
+    url: https://github.com/axelpale/apollonius
+  reference_implementations_and_licenses: MIT-licensed fourth-circle solver, suitable for independent geometric
+    checks. [Apollonius2026_TangentSolver](../literature/apollonian-packing/Apollonius2026_TangentSolver.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    root_s:
+    - 0.2
+    - 0.8
+    outer_radius: 1
+    minimum_radius_px: 0.6
+    max_nodes: 200000
+  estimated_distinct_parents:
+    low: 10
+    high: 50
+    measured: false
+    unit: parent at 256 px
+    conditions: Vary s; s and 1−s are mirror-related. A Möbius map preserves tangency and changes Euclidean radii;
+      count it as a view of the same parent. Estimate 10–50 globally distinct shapes for this one-parameter root
+      sampler. Deep zooms share parent IDs.
+  pilot_label: apollonian-packing
+- id: 15
+  slug: invasion-percolation
+  name: Invasion percolation
+  status: candidate
+  rigor: statistical
+  spec: classes/15_invasion-percolation.md
+  aliases_and_boundary: Quenched extremal invasion, trapping and nontrapping variants. An advancing front selects
+    the easiest accessible site. Marginal statistics can overlap critical percolation even though the coupling to
+    disorder differs.
+  equation_latex: v_{n+1}=\arg\min_{v\in\partial C_n}u_v,\qquad C_{n+1}=C_n\cup\{v_{n+1}\}.
+  symbols_and_notation: Site version rewritten from Wilkinson–Willemsen §§1–2. C_n is the invaded connected set,
+    ∂ its external four-neighbor site frontier (all uninvaded neighbor sites for the nontrapping version); u_v fixed
+    independent uniform thresholds.
+  documented_domain: Independent continuous thresholds eliminate ties almost surely; monotone transforms leave ordering
+    unchanged. Trapping excludes disconnected pockets of defending fluid. Critical occupation probability is not
+    an input knob here.
+  parameter_sampler: Uniform thresholds [0,1), seed center of 256 square; choose target radius uniformly 75–110
+    lattice units. Canonical sampler uses nontrapping; trapping is an explicit optional stratum.
+  iteration_render_and_stop: Insert distinct uninvaded neighbors in a min-heap keyed by threshold then site index.
+    Repeatedly pop the lowest valid site, invade it and enqueue new neighbors. Stop on first target radius. For
+    trapping, flood-fill uninvaded sites connected to outer boundary before each choice. Binary occupied mass; preserve
+    invaded ranks for audit.
+  pseudocode: |-
+    cluster = {center}; heap = new_neighbors(center)
+    until target_radius: v = pop_lowest_valid(heap); add v to cluster; push unseen neighbors
+    return mask(cluster)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; exactly one connected component, ≥300 sites, frontier-minimum replay succeeds at 64 sampled
+      steps. Record trapped fraction or zero if disabled. Demand matched-crop descriptor comparison against ordinary
+      critical clusters.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Primary simulations distinguish trapped and freely draining configurations; universality comparisons
+    depend on observable and trapping. No uniform exponent across both is assigned here.
+  cost_and_parallelism: Nontrapping O(K log K) for K sites; trap check can cost O(KN²). Serial decisions make CPU
+    heap and batch-level GPU parallelism attractive.
+  within_class_variation: Independent threshold landscapes supply new parents. Rotate or reflect entire lattice
+    together with seed. Do not treat monotonic rescaling of thresholds as diversity. Estimate 1,000–10,000 parents
+    if large-scale front topology survives matched framing.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Wilkinson1983_Invasion
+    role: research
+    summary: literature/invasion-percolation/Wilkinson1983_Invasion.md
+    url: https://doi.org/10.1088/0305-4470/16/14/028
+  - key: Saberi2015_PercolationReview
+    role: review
+    summary: literature/critical-percolation/Saberi2015_PercolationReview.md
+    url: https://arxiv.org/abs/1504.02898
+  - key: OpenPNM2026_Invasion
+    role: software
+    summary: literature/invasion-percolation/OpenPNM2026_Invasion.md
+    url: https://github.com/PMEAL/OpenPNM
+  reference_implementations_and_licenses: Pore-network invasion implementation; project identifies MIT license.
+    [OpenPNM2026_Invasion](../literature/invasion-percolation/OpenPNM2026_Invasion.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    side: 256
+    target_radius:
+    - 75
+    - 110
+    thresholds: iid uniform
+    trapping_default: false
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: Independent threshold landscapes supply new parents. Rotate or reflect entire lattice together with
+      seed. Do not treat monotonic rescaling of thresholds as diversity. Estimate 1,000–10,000 parents if large-scale
+      front topology survives matched framing.
+  pilot_label: percolation-cluster-mass
+  pilot_decision: Pool mass-mask output at matched density pending replication; preserve generator ID.
+- id: 16
+  slug: ballistic-interface
+  name: Ballistic deposition interfaces
+  status: candidate
+  rigor: statistical
+  spec: classes/16_ballistic-interface.md
+  aliases_and_boundary: One-dimensional substrate with side sticking. The image is the two-dimensional graph of
+    exposed height; the bulk is compact. Deposition history induces the rough interface.
+  equation_latex: h_i\gets\max(h_{i-1},h_i+1,h_{i+1}).
+  symbols_and_notation: D’Souza §II Eq. (1), update notation rewritten. h_i is top occupied height of substrate
+    column i. Select one column per deposition event; neighbors wrap around a periodic substrate.
+  documented_domain: Positive integer length L; flat initial heights. Holding time fixed as size grows mixes early
+    and saturated regimes. Study discusses finite-size and random-number effects.
+  parameter_sampler: Set L=256. Draw seed, deposit t sweeps with t chosen log-uniform in [256,2048], each sweep
+    L sequential events. This pilot samples growth regimes; tag maturity and do not claim stationarity.
+  iteration_render_and_stop: Uniformly sample an index for each particle and update only that column; maintain unbounded
+    integer heights. After t sweeps subtract average height and draw a single polyline of h_i versus i; uniformly
+    scale vertical coordinates by fixed factor 2 for every sample. Center vertically.
+  pseudocode: |-
+    h = zeros(L)
+    repeat L*t: i = uniform_column(); h[i] = max(h[i-1],h[i]+1,h[i+1]) with periodic neighbors
+    return stroke(columns,2*(h-mean(h)))
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C using span override y≥.06N; standard deviation of raw heights ≥2; fit positive second-order
+      structure-function slope over lags 2,4,8,16. Require at least 8 distinct integer heights.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+    also_enforce_finite_values: true
+  fractal_properties: Study discusses KPZ scaling and finite-size departures from a stationary roughness exponent
+    1/2. A smooth trace from the mean surface is inappropriate; ensembles at multiple L are needed for exponent
+    estimates.
+  cost_and_parallelism: O(Lt) scalar updates and O(L) memory. Independent replicas parallelize; concurrent neighboring
+    drops change the process.
+  within_class_variation: Spatial translation and reflection preserve the periodic rule; gravity fixes the vertical
+    axis. Typical estimate 100–1,000 visible profiles from independent height histories; matched 1D random rough
+    profiles may be indistinguishable at low resolution.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: DSouza1998_BallisticDeposition
+    role: research
+    summary: literature/ballistic-interface/DSouza1998_BallisticDeposition.md
+    url: https://doi.org/10.1103/PhysRevE.57.5044
+  - key: Barabasi1995_SurfaceGrowth
+    role: review
+    summary: literature/ballistic-interface/Barabasi1995_SurfaceGrowth.md
+    url: https://www.cambridge.org/core/books/fractal-concepts-in-surface-growth/0D9076FC287B60B2B1126BB165112F13
+  - key: Meakin1991_FractalAggregates
+    role: review
+    summary: literature/ballistic-interface/Meakin1991_FractalAggregates.md
+    url: https://doi.org/10.1029/91RG00688
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    columns: 256
+    sweep_count:
+    - 256
+    - 2048
+    vertical_gain: 2
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: Spatial translation and reflection preserve the periodic rule; gravity fixes the vertical axis.
+      Typical estimate 100–1,000 visible profiles from independent height histories; matched 1D random rough profiles
+      may be indistinguishable at low resolution.
+  pilot_label: ballistic-interface
+- id: 17
+  slug: fractional-brownian-field
+  name: Fractional Brownian height fields
+  status: candidate
+  rigor: statistical
+  spec: classes/17_fractional-brownian-field.md
+  aliases_and_boundary: Isotropic fractional Brownian surface, terrain height field. FFT and covariance methods
+    can approximate or exactly sample the same Gaussian law. An increment field is a different observable.
+  equation_latex: \operatorname{Var}\{Z(x)-Z(y)\}=2C\|x-y\|^\alpha,\qquad 0<\alpha<2 .
+  symbols_and_notation: Zhu–Stein §1. Z is a real Gaussian field on planar points x,y; C>0 scales heights, α=2H
+    gives Hurst exponent H. Anchor Z(0)=0. Euclidean distance gives isotropy.
+  documented_domain: 0<H<1; larger H produces smoother surfaces. Constant offset and positive amplitude become redundant
+    with affine intensity normalization.
+  parameter_sampler: Draw H uniformly [.15,.85]; C=.5. For a practical 256² renderer use the periodic spectral approximation
+    below; keep exact and approximate simulator IDs. Use a larger parent canvas and a central crop.
+  iteration_render_and_stop: On 512² grid FFT iid real standard normal noise. Set DC zero; multiply each nonzero
+    Fourier coefficient by |k|^(−1−H), with k a signed 2D frequency index. Inverse FFT, take real central 256² crop
+    and subtract center. For an exact small-grid reference, use covariance C(|x|^α+|y|^α−|x−y|^α), omit anchored
+    origin, Cholesky times iid normals, reinsert zero. Map field intensities monotonically.
+  pseudocode: |-
+    W = FFT(real_normal_grid(512,512)); W[0]=0
+    for k != 0: W[k] *= norm(k)^(-1-H)
+    Z = center_crop(real(IFFT(W)),256); Z -= Z[center]
+    return field(Z)
+  validity_filters:
+    provenance: proposed
+    tests: Field gate F. On raw field compute mean squared increments at lags 2,4,8,16,32 in x and y. Require fitted
+      log slope within .40 of 2H and x/y variogram ratio at lag 8 in [.5,2]. Record acceptance by H; calibrate against
+      exact small grids.
+    shared_gates:
+      H: 'Raw hit histogram: ≥256 occupied bins, maximum bin <0.10 of total hits, and no cropping of >2% hits unless
+        explicitly specified. Use positive support for geometric diagnostics.'
+      F: 'Raw field: all finite, nonzero variance, distinct 1st/99th percentiles. Display field: ≥5 occupied 8-bit
+        levels, histogram entropy ≥1.5 bits (base 2).'
+    also_enforce_finite_values: true
+  fractal_properties: Graph dimension in three-dimensional space is 3−H, cited by Zhu–Stein. This exponent does
+    not describe the 2D pixel support. The FFT approximation is band-limited and periodic before cropping; Stein
+    gives exact embedding alternatives.
+  cost_and_parallelism: FFT O(N² log N), O(N²) memory, GPU-friendly. Exact dense reference with P grid points costs
+    O(P³) time and O(P²) memory; limit to e.g. 24².
+  within_class_variation: H changes roughness and independent Gaussian modes change landscape. Rotations and spatial
+    scaling with corresponding height rescaling preserve the continuum law in distribution. Estimate 1,000–10,000
+    parents; independent low-frequency modes give different ridges even at fixed H.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Zhu2002_BrownianSurfaces
+    role: research
+    summary: literature/fractional-brownian-field/Zhu2002_BrownianSurfaces.md
+    url: https://www3.stat.sinica.edu.tw/statistica/oldpdf/A12n311.pdf
+  - key: Stein2002_ExactSurfaces
+    role: research
+    summary: literature/fractional-brownian-field/Stein2002_ExactSurfaces.md
+    url: https://doi.org/10.1198/106186002466
+  - key: Schlather2026_RandomFields
+    role: software
+    summary: literature/fractional-brownian-field/Schlather2026_RandomFields.md
+    url: https://rdrr.io/cran/RandomFields/
+  reference_implementations_and_licenses: Gaussian field simulation with chosen variograms. GPL (>=3). [Schlather2026_RandomFields](../literature/fractional-brownian-field/Schlather2026_RandomFields.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    H:
+    - 0.15
+    - 0.85
+    C: 0.5
+    fft_side: 512
+    crop_side: 256
+    reference_grid: 24
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: H changes roughness and independent Gaussian modes change landscape. Rotations and spatial scaling
+      with corresponding height rescaling preserve the continuum law in distribution. Estimate 1,000–10,000 parents;
+      independent low-frequency modes give different ridges even at fixed H.
+  pilot_label: fractional-brownian-field
+- id: 18
+  slug: critical-ising
+  name: Critical Ising spin clusters
+  status: candidate
+  rigor: statistical
+  spec: classes/18_critical-ising.md
+  aliases_and_boundary: Geometric same-spin domains on the zero-field square lattice. Correlated spin occupation
+    distinguishes the equilibrium ensemble from independent site percolation. FK bonds are a different observable.
+  equation_latex: \Pr(s)\propto\exp\!\left(K\sum_{\langle i,j\rangle}s_i s_j\right),\qquad s_i\in\{-1,1\}.
+  symbols_and_notation: Rewritten equilibrium model of Saberi §II, K=J/(k_BT) is dimensionless inverse temperature,
+    i,j are nearest-neighbor sites, each bond counted once. For isotropic square lattice K_c=log(1+sqrt(2))/2.
+  documented_domain: Ferromagnetic J>0, zero applied field. Ordered and disordered regimes away from K_c have finite
+    characteristic scales. Boundary conditions and cluster definition matter.
+  parameter_sampler: Hold K=K_c. Use 256² torus, random ± spins. Record independent seeds; initialize pilot chains
+    both ordered and disordered to diagnose equilibration. Samples from one chain share a parent lineage.
+  iteration_render_and_stop: 'Wolff update: choose uniform site, add each unvisited like-spin neighbor with probability
+    1−exp(−2K) per tested bond, flip whole cluster. Burn at least 200 lattice-equivalent sweeps (cumulative flipped
+    sites/N²); double burn if chains disagree. Extract largest same-spin four-connected cluster on the torus. Display
+    a periodic window and label it with its geometric mass.'
+  pseudocode: |-
+    repeat Wolff updates until equilibration passes
+    C = components4_equal_spin(spins, periodic=true)
+    return mask(largest(C))
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; one component with periodic adjacency, both spin signs present, components measured using
+      all aligned sites regardless of Wolff update bonds. In pilot require absolute differences of ordered-start/disordered-start
+      mean energy per bond and mean |magnetization| ≤.03 after burn; otherwise extend. Use independent chains for
+      stored parents.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Saberi measures interface dimension 1.371±.005 at criticality with specified strip boundary
+    conditions. That estimate does not describe the mass mask emitted by this sampler. Compare mass-size slopes
+    across N before accepting a class split.
+  cost_and_parallelism: O(number of visited bonds) per cluster flip; CPU queues suit irregular frontiers. Independent
+    equilibrated chains parallelize.
+  within_class_variation: Independent equilibrium configurations, spin inversion and D4 symmetries. Only configurations
+    count as parents; exchanging the two spin labels supplies no novelty. Estimate 1,000–10,000 parents if macroscopic
+    domains remain recognizable after density matching.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Saberi2009_IsingClusters
+    role: research
+    summary: literature/critical-ising/Saberi2009_IsingClusters.md
+    url: https://arxiv.org/pdf/0905.2451
+  - key: Saberi2015_PercolationReview
+    role: review
+    summary: literature/critical-percolation/Saberi2015_PercolationReview.md
+    url: https://arxiv.org/abs/1504.02898
+  - key: Wolff1989_CollectiveUpdate
+    role: research
+    summary: literature/critical-ising/Wolff1989_CollectiveUpdate.md
+    url: https://doi.org/10.1103/PhysRevLett.62.361
+  - key: Bianchi2026_IsingSoftware
+    role: software
+    summary: literature/critical-ising/Bianchi2026_IsingSoftware.md
+    url: https://github.com/LeeoBianchi/IsingModel_MC
+  reference_implementations_and_licenses: Wolff spin simulation, MIT license. [Bianchi2026_IsingSoftware](../literature/critical-ising/Bianchi2026_IsingSoftware.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    side: 256
+    K: log(1+sqrt(2))/2
+    min_burn_sweeps: 200
+    boundary: periodic
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: Independent equilibrium configurations, spin inversion and D4 symmetries. Only configurations count
+      as parents; exchanging the two spin labels supplies no novelty. Estimate 1,000–10,000 parents if macroscopic
+      domains remain recognizable after density matching.
+  pilot_label: critical-ising
+- id: 19
+  slug: loewner-trace
+  name: Chordal Schramm–Loewner traces
+  status: candidate
+  rigor: exact
+  spec: classes/19_loewner-trace.md
+  aliases_and_boundary: Chordal SLEκ, including discrete interface approximants under matching boundary laws. Brownian
+    motion drives a conformal map; it is not the drawn planar Brownian path.
+  equation_latex: \partial_t g_t(z)=\frac{2}{g_t(z)-U_t},\quad g_0(z)=z,\quad U_t=\sqrt{\kappa}\,B_t .
+  symbols_and_notation: Kennedy §§3–4, normalized chordal notation. g maps the upper half-plane with hull removed
+    to the half-plane; B_t is standard real Brownian motion, κ variance rate, t half-plane capacity divided by two,
+    z complex.
+  documented_domain: κ≥0. Simple trace up to κ=4, self-touching for 4<κ<8, space-filling from 8. Use 0<κ<8, avoiding
+    a straight slit and area filling.
+  parameter_sampler: κ uniform [1.5,6.5], T=1 and m=2048 time steps. Draw one Brownian increment stream with variance
+    Δ=T/m. Use a coupled refined grid for quality checks.
+  iteration_render_and_stop: 'Let U_j be cumulative sqrt(κΔ) standard normals with U_0=0. For each interval j=0…m−1
+    define f_j(z)=U_j+sqrt((z−U_j)^2−4Δ), taking the square root with nonnegative imaginary part (continuous from
+    upper half-plane). Tip at end j: start z=U_j and apply f_j,…,f_0 in decreasing index order. Draw polyline from
+    zero through all tips.'
+  pseudocode: |-
+    U = [0] + cumsum(sqrt(kappa*dt)*normal(m))
+    for j = 0..m-1: z = U[j]; for k = j down to 0: z = U[k]+sqrt_upper((z-U[k])^2-4*dt); append_tip(z)
+    return stroke([0]+tips)
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C; min imaginary part ≥−1e−9, and straight-drive fixture ends at 2i sqrt(T) within 1e−8. For
+      every calibration parent compare m and 2m using shared Brownian increments, normalized symmetric mean nearest-curve
+      distance ≤.02 of extent.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+    also_enforce_finite_values: true
+  fractal_properties: Beffara proves dimension min(2,1+κ/8) almost surely. Exact tag refers to the theorem; samples
+    are random and the numerical curve is a finite slit approximation.
+  cost_and_parallelism: Naive O(m²), independent endpoint evaluations on GPU; Kennedy gives a faster composition
+    algorithm. Keep a simple double-precision reference.
+  within_class_variation: κ varies trace roughness; independent drivers vary geometry. Translation along the boundary,
+    rescaling time by length squared and horizontal reflection preserve the appropriate law. Estimate 1,000–10,000
+    parents; mark lattice-interface approximants with shared κ as a possible merged label.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Kennedy2009_NumericalSLE
+    role: review
+    summary: literature/loewner-trace/Kennedy2009_NumericalSLE.md
+    url: https://arxiv.org/pdf/0909.2438
+  - key: Kennedy2005_FastSLE
+    role: research
+    summary: literature/loewner-trace/Kennedy2005_FastSLE.md
+    url: https://arxiv.org/pdf/math/0508002
+  - key: Beffara2008_SLEDimension
+    role: research
+    summary: literature/loewner-trace/Beffara2008_SLEDimension.md
+    url: https://arxiv.org/abs/math/0211322
+  - key: Schramm2000_ScalingLimits
+    role: research
+    summary: literature/loewner-trace/Schramm2000_ScalingLimits.md
+    url: https://arxiv.org/abs/math/9904022
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    kappa:
+    - 1.5
+    - 6.5
+    T: 1
+    steps: 2048
+    refined_steps: 4096
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: κ varies trace roughness; independent drivers vary geometry. Translation along the boundary, rescaling
+      time by length squared and horizontal reflection preserve the appropriate law. Estimate 1,000–10,000 parents;
+      mark lattice-interface approximants with shared κ as a possible merged label.
+  pilot_label: loewner-trace
+- id: 20
+  slug: laplacian-growth
+  name: Harmonic-measure aggregation
+  status: candidate
+  rigor: statistical
+  spec: classes/20_laplacian-growth.md
+  aliases_and_boundary: DLA and dielectric breakdown model (DBM). In the matched harmonic-measure case η=1, first-arrival
+    walkers and a Laplace solver give related growth laws. Site-sticking and bond-sticking discretizations need
+    separate fixture tests.
+  equation_latex: \nabla^2\phi=0,\qquad p_e=\frac{(\phi_{v_e})^\eta}{\sum_{f\in E}(\phi_{v_f})^\eta}.
+  symbols_and_notation: Niemeyer et al. Eqs. (1)–(4), rewritten for unit lattice bonds. φ is potential, η growth
+    bias, E candidate directed bonds from cluster to exterior nearest-neighbor sites v_e. Multiple incident bonds
+    count separately.
+  documented_domain: Ground the aggregate at 0, distant enclosing electrode at 1. η=0 yields uniform bond growth
+    (compact Eden-like limit); large η favors a few tips. Boundary, attachment convention and lattice anisotropy
+    alter statistics.
+  parameter_sampler: 'Use separate balanced profiles. Walker DLA: one occupied center, target radius 48–90 on 256².
+    DBM: disk electrode radius 110, η uniform [.7,2], stop at radius 60. Draw a fresh seed for every cluster.'
+  iteration_render_and_stop: 'DLA: draw a lattice start on a rounded uniform angle at radius R+8, R current max
+    radius. Walk by uniform four-neighbor moves; attach on the first empty site adjacent to the cluster. Relaunch
+    beyond 2R+32 or after 10^6 steps; use an unbounded sparse walk lattice. DBM: solve discrete four-neighbor mean-potential
+    equation at free sites to max absolute residual <1e−6, normalize bond probabilities, sample one bond, add target,
+    solve again. Output occupied mass.'
+  pseudocode: |-
+    cluster={center}
+    until target_radius: if walker_backend: attach_first_adjacent_walk_site()
+    otherwise: solve_Dirichlet(cluster); choose bond weighted by tip_potential^eta; attach endpoint
+    return mask(cluster)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; all sites connected, ≥250 occupied, bounding-box fill .04–.70, skeleton ≥6 terminal tips.
+      Verify DBM probability sums within 1e−10. Compare ensemble branch counts and radial masses when launch and
+      kill radii double; relative shifts ≤10% before pooling backends.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Primary simulations give power-law cluster correlations and mass-radius behavior. The model
+    and finite-size exponent depend on η; DLA's planar dimension has no exact value in these sources. A viscous-finger
+    shape alone does not identify the law.
+  cost_and_parallelism: Serial growth; DLA cost proportional to total walk steps and DBM requires a boundary solve
+    per added site. GPU accelerates ensembles and per-step stencils; simultaneously attaching several walkers changes
+    the process.
+  within_class_variation: Seeds and nonlinear growth bias control screening and tip splitting. Rotate or reflect
+    at matched lattice angles. Estimate 1,000–10,000 parents from stochastic branch placement; exclude broad compact
+    or single-arm regimes.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Witten1981_DiffusionAggregation
+    role: research
+    summary: literature/laplacian-growth/Witten1981_DiffusionAggregation.md
+    url: https://doi.org/10.1103/PhysRevLett.47.1400
+  - key: Niemeyer1984_DielectricBreakdown
+    role: research
+    summary: literature/laplacian-growth/Niemeyer1984_DielectricBreakdown.md
+    url: https://doi.org/10.1103/PhysRevLett.52.1033
+  - key: Meakin1991_FractalAggregates
+    role: review
+    summary: literature/ballistic-interface/Meakin1991_FractalAggregates.md
+    url: https://doi.org/10.1029/91RG00688
+  - key: Schmitz2026_DLASoftware
+    role: software
+    summary: literature/laplacian-growth/Schmitz2026_DLASoftware.md
+    url: https://github.com/malteschmitz/dla
+  reference_implementations_and_licenses: MIT-licensed DLA demonstration for qualitative checks. [Schmitz2026_DLASoftware](../literature/laplacian-growth/Schmitz2026_DLASoftware.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    walker_stop_radius:
+    - 48
+    - 90
+    launch_offset: 8
+    kill_radius: 2R+32
+    dbm_eta:
+    - 0.7
+    - 2
+    electrode_radius: 110
+    dbm_stop_radius: 60
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: Seeds and nonlinear growth bias control screening and tip splitting. Rotate or reflect at matched
+      lattice angles. Estimate 1,000–10,000 parents from stochastic branch placement; exclude broad compact or single-arm
+      regimes.
+  pilot_label: laplacian-growth
+- id: 21
+  slug: levy-flight
+  name: Symmetric Lévy-flight ranges
+  status: candidate
+  rigor: statistical
+  spec: classes/21_levy-flight.md
+  aliases_and_boundary: Planar stable jumps, endpoint visitation cloud. A long jump crosses empty space; joining
+    endpoints would create artificial strokes. Brownian limit is reserved to the trace profile.
+  equation_latex: \mathbb E e^{ikX}=\exp(-|k|^\alpha),\qquad S_{n+1}=S_n+(X_n,Y_n).
+  symbols_and_notation: Vahabi et al. stable increments, scalar characteristic function in symmetric unit-scale
+    convention; planar product construction is proposed. k is scalar frequency, α stability index, X_n,Y_n independent
+    copies of a symmetric stable deviate, S planar walk position.
+  documented_domain: 0<α≤2; α=2 Gaussian limit, α<2 has infinite variance. Independent components give an axis-symmetric
+    stable law, generally not rotationally invariant. Truncation of large jumps changes it.
+  parameter_sampler: α uniform [1.15,1.85]; n uniform integer [32768,131072], unit scale, zero skew, S_0=(0,0).
+    Record every jump, including extremes.
+  iteration_render_and_stop: Draw two length-n arrays with symmetric stable rvs(alpha, beta=0, scale=1, loc=0) and
+    accumulate. Fit isotropically to the coordinate-wise 0.5–99.5% percentile box with margin; record fraction clipped.
+    Histogram endpoints only and render occupied bins. Reject frames dominated by a single excursion.
+  pseudocode: |-
+    delta = independent_symmetric_stable(alpha, shape=(n,2))
+    S = prefix_sum(delta); box=quantile_viewport(S)
+    return histogram(S,box)>0
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; clipped fraction≤.035, ≥4 eight-connected components of ≥4 pixels, densest pixel <.05
+      of retained visits. Estimate robust increment width ratio IQR(sum of 8 steps)/IQR(single step) in [.75,1.25]
+      times 8^(1/α), per axis.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Stable increments yield self-similarity in law in the continuum limit; sampled range, connected
+    flight interpolation and trajectory graph are three different objects. The proposed product law does not claim
+    the isotropic flight dimension from a different sampler.
+  cost_and_parallelism: O(n) RNG and prefix sums. Independent draws parallelize; high dynamic range favors float64
+    accumulation.
+  within_class_variation: α and fresh stable noise change cluster separation. Reflections and quarter turns preserve
+    this product law; arbitrary rotations are augmentations. Estimate 100–1,000 usable parents because a single
+    extreme jump can compress the remainder of a trajectory into one blob.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Vahabi2013_LevyCoverage
+    role: research
+    summary: literature/levy-flight/Vahabi2013_LevyCoverage.md
+    url: https://www.agnld.uni-potsdam.de/~rmetzler/papers/2013_VahSchuShokMe_PRE87.pdf
+  - key: SciPy2026_StableLaw
+    role: software
+    summary: literature/levy-flight/SciPy2026_StableLaw.md
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levy_stable.html
+  - key: Pitman2018_BrownianGuide
+    role: review
+    summary: literature/brownian-trace/Pitman2018_BrownianGuide.md
+    url: https://arxiv.org/abs/1802.09679
+  reference_implementations_and_licenses: Stable-law sampling with shape, scale and location parameters; project
+    license BSD-3-Clause. [SciPy2026_StableLaw](../literature/levy-flight/SciPy2026_StableLaw.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    alpha:
+    - 1.15
+    - 1.85
+    skew: 0
+    scale: 1
+    location: 0
+    steps:
+    - 32768
+    - 131072
+    viewport_percentiles:
+    - 0.5
+    - 99.5
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: α and fresh stable noise change cluster separation. Reflections and quarter turns preserve this
+      product law; arbitrary rotations are augmentations. Estimate 100–1,000 usable parents because a single extreme
+      jump can compress the remainder of a trajectory into one blob.
+  pilot_label: levy-flight
+- id: 22
+  slug: optimal-drainage
+  name: Optimal channel networks
+  status: candidate
+  rigor: statistical
+  spec: classes/22_optimal-drainage.md
+  aliases_and_boundary: OCN drainage trees. Downhill rewiring lowers network-wide energy; the directed Scheidegger
+    model chooses successors independently. Compare after aligning outlet and channel-area threshold.
+  equation_latex: H=\sum_{i} A_i^\gamma .
+  symbols_and_notation: Carraro et al., Eq. (1), equal-length links. A_i is contributing area in cells, γ the concavity
+    exponent and i a nonoutlet site. All implemented links have unit length.
+  documented_domain: The usual concave regime is 0<γ<1, often γ=.5. Local optimization may lead to different feasible
+    local minima. A random spanning tree is an initialization, not an optimized member.
+  parameter_sampler: 'On a 96×96 square choose one outlet at middle of bottom edge, four neighbors, unit l_i. Start
+    with a rooted spanning tree: each site chooses uniformly a neighbor with strictly smaller Manhattan distance
+    to outlet. Set γ uniform [.4,.6].'
+  iteration_render_and_stop: Compute A bottom-up, A_i=1+sum upstream areas. Choose nonoutlet i and adjacent j uniformly,
+    reject old parent, self or descendant. Redirect i to j; recompute H and accept only strict decrease. After 5×area
+    consecutive rejected proposals or 200×area proposals stop; reject at cap unless last 10×area proposals changed
+    H by <0.1%. Render edges with A_i≥16 (vary 12–32) at fixed aspect.
+  pseudocode: |-
+    f = random_manhattan_descent_tree(outlet)
+    while within convergence budget: propose neighbor for one nonoutlet tail; reject cycles; accept iff recomputed sum(A^gamma) strictly falls
+    return draw_edges(A>=threshold)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; every path reaches outlet, A_out=9216, final H<.99 initial H, ≥8 resolved confluences,
+      and one connected channel tree. Track energy per unit area and convergence by seed.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+      H: 'Raw hit histogram: ≥256 occupied bins, maximum bin <0.10 of total hits, and no cropping of >2% hits unless
+        explicitly specified. Use positive support for geometric diagnostics.'
+    also_enforce_finite_values: true
+  fractal_properties: OCN literature reports scaling of network and basin statistics for feasible optima. Finite
+    local minima depend on moves and starting tree; this sampler does not claim a global optimum or universal box
+    dimension.
+  cost_and_parallelism: Simple reference O(V) per proposed move, O(V) storage. Incremental updates along affected
+    ancestors reduce cost. Run independent networks in parallel.
+  within_class_variation: Different initial trees, γ and accepted moves give distinct basin hierarchies. Change
+    outlet only as a controlled stratum, reflections should move outlet consistently. Estimate 100–1,000 distinct
+    networks after matching other drainage models; the outlet constraint removes some large-scale freedom.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Carraro2020_ChannelNetworks
+    role: research
+    summary: literature/directed-drainage/Carraro2020_ChannelNetworks.md
+    url: https://www.emanuelfronhofer.net/uploads/4/1/4/6/41461481/carraro2020.pdf
+  - key: Dodds2001_RiverGeometry
+    role: research
+    summary: literature/directed-drainage/Dodds2001_RiverGeometry.md
+    url: https://pdodds.w3.uvm.edu/research/papers/years/2001/dodds2001a.pdf
+  - key: Carraro2026_OCNet
+    role: software
+    summary: literature/optimal-drainage/Carraro2026_OCNet.md
+    url: https://cran.r-project.org/web/packages/OCNet/index.html
+  reference_implementations_and_licenses: Code for generating and extracting channel networks. GPL-3. [Carraro2026_OCNet](../literature/optimal-drainage/Carraro2026_OCNet.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    side: 96
+    gamma:
+    - 0.4
+    - 0.6
+    min_channel_area:
+    - 12
+    - 32
+    outlet: bottom midpoint
+    neighbors: 4
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: Different initial trees, γ and accepted moves give distinct basin hierarchies. Change outlet only
+      as a controlled stratum, reflections should move outlet consistently. Estimate 100–1,000 distinct networks
+      after matching other drainage models; the outlet constraint removes some large-scale freedom.
+  pilot_label: optimal-drainage
+- id: 23
+  slug: projection-lorenz
+  name: Lorenz flow in planar projection
+  status: provisional
+  rigor: limited-scale
+  spec: classes/23_projection-lorenz.md
+  aliases_and_boundary: Convection attractor in the Y–Z plane. The source explicitly plots this projection. Crossings
+    can hide the separation between sheets in three-dimensional phase space.
+  equation_latex: \dot X=\sigma(Y-X),\quad\dot Y=rX-Y-XZ,\quad\dot Z=XY-bZ.
+  symbols_and_notation: Lorenz Eqs. (25)–(27) and Fig. 2, equivalent algebraic grouping. X,Y,Z are convection-mode
+    amplitudes, dot denotes dimensionless time derivative, σ,r,b model coefficients.
+  documented_domain: Classic σ=10,r=28,b=8/3. Stable equilibria and periodic windows can produce trivial images
+    elsewhere. An exponent measured in the full state space cannot be assigned directly to its Y–Z projection.
+  parameter_sampler: Draw r uniformly [26,32], fix σ=10,b=8/3, initial state (1,1,1). Include r=28 calibration.
+    Each r defines a parent, multiple starting states of a long invariant-density run share it.
+  iteration_render_and_stop: Integrate RK4 with Δt=.005 to t=220; discard t<20. Project (Y,Z); draw consecutive
+    retained samples into a path-density canvas with isotropic fit. Use fixed log compression. Calibrate step halving
+    using distributions rather than pointwise trajectory agreement.
+  pseudocode: |-
+    state=(1,1,1)
+    repeat 44000: state=RK4(rhs,state,.005); if time>20: deposit projected segment (Y,Z)
+    return log_density(hits)
+  validity_filters:
+    provenance: proposed
+    tests: Density gate H and L on occupancy; ≥15% retained time on each side Y<0 and Y>0; ≥10 sign crossings. Compare
+      two independent long-run coarse 16² histograms, total variation ≤.2. Reject nearly single-period or single-lobe
+      runs.
+    shared_gates:
+      H: 'Raw hit histogram: ≥256 occupied bins, maximum bin <0.10 of total hits, and no cropping of >2% hits unless
+        explicitly specified. Use positive support for geometric diagnostics.'
+      L: 'Finite-scale screen on named binary support or feature boundaries: use box sizes 2,4,8,16,32 final pixels,
+        fit log mean occupied boxes vs log reciprocal side over ≥4 consecutive sizes with slope in (1.02,1.98),
+        R²≥.95 and first/last local slopes differing by ≤.4. Log chosen interval in pixels and units. Recheck at
+        512; this gate can accept smooth textures and reject real fractals. For fields use the named variogram/PSD
+        test instead.'
+    also_enforce_finite_values: true
+  fractal_properties: Lorenz documents folded, nonperiodic trajectories; the cited correlation study concerns attractors.
+    Fractality of this finite projected image remains provisional pending a projection-specific scaling interval.
+    Grassberger–Procaccia report a correlation exponent of about 2.05 for the Lorenz attractor, above the maximum
+    box dimension of a planar support.
+  cost_and_parallelism: O(T/Δt) sequential fixed-step integration; GPU batches parameter sets. Store occupancy with
+    fixed dt to preserve residence-time weighting.
+  within_class_variation: The (X,Y)→(−X,−Y) symmetry gives horizontal reflection in Y–Z. Other viewing angles change
+    the observable; use only the verified Y–Z frame here. Estimate 5–30 distinct whole-attractor parents for the
+    narrow r interval; many nearly identical silhouettes.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Lorenz1963_NonperiodicFlow
+    role: research
+    summary: literature/projection-lorenz/Lorenz1963_NonperiodicFlow.md
+    url: https://www.math.ucdavis.edu/~hunter/m207/lorenz.pdf
+  - key: Grassberger1983_Strangeness
+    role: research
+    summary: literature/henon-map/Grassberger1983_Strangeness.md
+    url: https://doi.org/10.1016/0167-2789(83)90298-1
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    r:
+    - 26
+    - 32
+    sigma: 10
+    b: 8/3
+    dt: 0.005
+    horizon: 220
+    burn_time: 20
+    projection:
+    - Y
+    - Z
+  estimated_distinct_parents:
+    low: 5
+    high: 30
+    measured: false
+    unit: parent at 256 px
+    conditions: The (X,Y)→(−X,−Y) symmetry gives horizontal reflection in Y–Z. Other viewing angles change the observable;
+      use only the verified Y–Z frame here. Estimate 5–30 distinct whole-attractor parents for the narrow r interval;
+      many nearly identical silhouettes.
+  pilot_label: null
+- id: 24
+  slug: sandpile-pattern
+  name: Abelian sandpile patch patterns
+  status: provisional
+  rigor: limited-scale
+  spec: classes/24_sandpile-pattern.md
+  aliases_and_boundary: Point-source directed sandpile, F-lattice patterns. A stabilized height patchwork is the
+    observable; single-avalanche footprints and event-size distributions describe different questions.
+  equation_latex: z_v\gets z_v-2,\quad z_{w_1}\gets z_{w_1}+1,\quad z_{w_2}\gets z_{w_2}+1\quad(z_v\ge2).
+  symbols_and_notation: Dhar–Sadhu–Chandra p. 1, Fig. 2a (rule rewritten). z_v integer grains at site v, w₁,w₂ its
+    outgoing neighbors. Use horizontal outgoing bonds on even parity, vertical on odd (90° rotation yields the other
+    orientation).
+  documented_domain: Source initializes even x+y with 1 grain and odd sites with 0; two in/two out and threshold
+    2. This differs from the undirected four-neighbor threshold-4 model.
+  parameter_sampler: Add integer G log-uniform [1024,32768] at origin on an expandable lattice with checkerboard
+    initial heights. Outlying untouched sites implicitly take background. Select source parity as a separate stratum
+    only.
+  iteration_render_and_stop: Queue unstable sites. At pop let k=floor(z/2); send k to each outgoing neighbor and
+    subtract 2k. Enqueue newly unstable sites. Stop on empty queue. Save toppled mask and final heights; inside
+    toppled mask display 1/0 heights, outside background black. Apply fixed 2×2 averaging to expose patch densities
+    as a separate stored observation if requested.
+  pseudocode: |-
+    z = implicit_checkerboard(); z[0,0]+=G
+    while unstable queue nonempty: pop v; k=z[v]//2; z[v]-=2*k; add k to both outgoing neighbors; queue unstable neighbors
+    return final_heights_within_toppled_mask()
+  validity_filters:
+    provenance: proposed
+    tests: Before drawing, conserve added mass relative to initial background and check max height≤1. Require ≥256
+      toppled sites, ≥3 distinct 4×4 block densities within mask; gate L on patch boundaries after 2×2 averaging.
+      Normalize extent using toppled mask.
+    shared_gates:
+      L: 'Finite-scale screen on named binary support or feature boundaries: use box sizes 2,4,8,16,32 final pixels,
+        fit log mean occupied boxes vs log reciprocal side over ≥4 consecutive sizes with slope in (1.02,1.98),
+        R²≥.95 and first/last local slopes differing by ≤.4. Log chosen interval in pixels and units. Recheck at
+        512; this gate can accept smooth textures and reject real fractals. For fields use the named variogram/PSD
+        test instead.'
+    also_enforce_finite_values: true
+  fractal_properties: For the studied directed background, diameter scales as sqrt(G) and the authors characterize
+    the large-scale proportionate pattern. That law by itself does not prove noninteger dimension of the rendered
+    patch boundaries.
+  cost_and_parallelism: O(queue work) with sparse expanding domain. Abelian stabilization permits batched legal
+    topplings; account for every outgoing transfer.
+  within_class_variation: G changes fine patch structure; normalized macroscopic geometry repeats. D4 with transformed
+    directed bonds is a view transformation. Estimate 3–20 distinct parents after rescaling; abandon standalone
+    label if exact 4×4 density maps saturate.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Dhar2008_GrowingSandpiles
+    role: research
+    summary: literature/sandpile-pattern/Dhar2008_GrowingSandpiles.md
+    url: https://arxiv.org/pdf/0808.1732
+  - key: Dhar1990_SandpileAutomata
+    role: research
+    summary: literature/sandpile-pattern/Dhar1990_SandpileAutomata.md
+    url: https://repository.ias.ac.in/9280/1/311.pdf
+  - key: SageMath2026_Sandpiles
+    role: software
+    summary: literature/sandpile-pattern/SageMath2026_Sandpiles.md
+    url: https://doc.sagemath.org/html/en/reference/dynamics/sage/sandpiles/sandpile.html
+  reference_implementations_and_licenses: Implements graph sandpiles, including directed graphs. Original Sage code
+    uses GPLv2 or later. [SageMath2026_Sandpiles](../literature/sandpile-pattern/SageMath2026_Sandpiles.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    grains:
+    - 1024
+    - 32768
+    background: 0/1 checkerboard
+    outdegree: 2
+    topple_threshold: 2
+  estimated_distinct_parents:
+    low: 3
+    high: 20
+    measured: false
+    unit: parent at 256 px
+    conditions: G changes fine patch structure; normalized macroscopic geometry repeats. D4 with transformed directed
+      bonds is a view transformation. Estimate 3–20 distinct parents after rescaling; abandon standalone label if
+      exact 4×4 density maps saturate.
+  pilot_label: null
+- id: 25
+  slug: hexagonal-snow
+  name: Hexagonal snow-crystal growth
+  status: provisional
+  rigor: limited-scale
+  spec: classes/25_hexagonal-snow.md
+  aliases_and_boundary: Reiter snow automaton. Six-neighbor mass transport and a freezing threshold create striking
+    plates or dendrites. Similarity to DLA is tested on the branching subset.
+  equation_latex: s'=(1-\alpha/2)u+\frac{\alpha}{12}\sum_{j\sim i}u_j+v+\gamma\,\mathbf1_R .
+  symbols_and_notation: Rewritten from Reiter §§2–3, at site i use u_i=s_i outside receptive set R and zero inside,
+    v_i=s_i−u_i. R contains ice (s≥1) and its six immediate neighbors. α diffusion setting, γ added mass, β background.
+    s′ is next mass.
+  documented_domain: The standard averaging rule uses α=1; 0≤α≤2 yields nonnegative stencil weights. β<1 initially
+    avoids freezing the domain. The paper explores diffusion sensitivity at β=.4, γ=.0001. Plates are common.
+  parameter_sampler: Pick β uniform [.35,.65], log-uniform γ in [.0001,.01], α=1. Hex lattice with central ice seed=1;
+    pin sites beyond Euclidean radius 120 to β. Target radius uniform 55–95 lattice units.
+  iteration_render_and_stop: Classify R from old complete state; split u,v; apply the displayed update synchronously.
+    Stop at target radius or 50000 steps (reject timeout). Project hex centers (q+r/2,sqrt(3)r/2) for axial q,r
+    and rasterize frozen cells only.
+  pseudocode: |-
+    s = beta except central site 1
+    while radius < target: R = dilate_hex(s>=1); u = where(R,0,s); v=s-u
+    s = (1-alpha/2)*u + alpha/12*sum_hex_neighbors(u) + v + gamma*R
+    pin outer boundary
+    return raster_hexagons(s>=1)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S and L; all ice connected on six-neighbor graph, convex-hull solidity .10–.78 to exclude
+      plates; rotational mask IoU at 60°≥.75 with aliasing tolerance. Record acceptance by β,γ.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+      L: 'Finite-scale screen on named binary support or feature boundaries: use box sizes 2,4,8,16,32 final pixels,
+        fit log mean occupied boxes vs log reciprocal side over ≥4 consecutive sizes with slope in (1.02,1.98),
+        R²≥.95 and first/last local slopes differing by ≤.4. Log chosen interval in pixels and units. Recheck at
+        512; this gate can accept smooth textures and reject real fractals. For fields use the named variogram/PSD
+        test instead.'
+    also_enforce_finite_values: true
+  fractal_properties: Reiter gives morphological classes and strong parameter sensitivity. No verified universal
+    dimension or numeric scaling interval for the silhouettes. A six-point shape can be smooth.
+  cost_and_parallelism: O(TV) synchronous six-neighbor stencil, two arrays. GPU efficient, fixed outer boundary
+    every step.
+  within_class_variation: Background and accretion change side branches. Sixfold symmetry makes many rotations redundant.
+    Estimate 20–150 parents within the dendritic subset, conditional on occupancy and scale gates.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Reiter2005_SnowCrystal
+    role: research
+    summary: literature/hexagonal-snow/Reiter2005_SnowCrystal.md
+    url: https://doi.org/10.1016/j.chaos.2004.06.071
+  - key: Reiter2005_SnowflakeSoftware
+    role: software
+    summary: literature/hexagonal-snow/Reiter2005_SnowflakeSoftware.md
+    url: https://webbox.lafayette.edu/~reiterc/mvp/sfn/index.html
+  - key: Meakin1991_FractalAggregates
+    role: review
+    summary: literature/ballistic-interface/Meakin1991_FractalAggregates.md
+    url: https://doi.org/10.1029/91RG00688
+  reference_implementations_and_licenses: Examples of growth under the hexagonal model. [Reiter2005_SnowflakeSoftware](../literature/hexagonal-snow/Reiter2005_SnowflakeSoftware.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    alpha: 1
+    beta:
+    - 0.35
+    - 0.65
+    gamma:
+    - 0.0001
+    - 0.01
+    target_radius:
+    - 55
+    - 95
+    max_steps: 50000
+  estimated_distinct_parents:
+    low: 20
+    high: 150
+    measured: false
+    unit: parent at 256 px
+    conditions: Background and accretion change side branches. Sixfold symmetry makes many rotations redundant.
+      Estimate 20–150 parents within the dendritic subset, conditional on occupancy and scale gates.
+  pilot_label: null
+- id: 26
+  slug: octave-gradient-noise
+  name: Finite-octave gradient noise
+  status: provisional
+  rigor: limited-scale
+  spec: classes/26_octave-gradient-noise.md
+  aliases_and_boundary: Coherent gradient-noise terrain. The implemented observable is a signed octave sum. Perlin
+    turbulence using absolute values is recorded as a distinct profile, excluded from this sampler.
+  equation_latex: f(t)=6t^5-15t^4+10t^3,\qquad I(x)=\sum_{j=0}^{J-1}2^{-Hj}n(2^j x+o_j).
+  symbols_and_notation: Fade polynomial from Perlin 2002; second equation is a proposed planar octave synthesis
+    combining the papers. n is one gradient-noise octave, t fractional lattice coordinate, x position, J octave
+    count, H amplitude-decay parameter, o_j independent 2D shifts.
+  documented_domain: t∈[0,1]. One smooth octave is a negative control. The model has explicit upper and lower scale
+    cutoffs; H is not a proven Hurst exponent of this finite procedural field.
+  parameter_sampler: At N=256 take four base cells across width, J=4 or 5, H uniform [.2,.8], o_j uniform in [0,64)².
+    Hash seed, octave and lattice index to eight equally spaced unit gradient directions. This is a 2D adaptation
+    of the improved noise, not the published 3D hash table.
+  iteration_render_and_stop: For pixel x in [0,4)² and each octave, dot each of four corner gradients with displacement
+    from that corner. Interpolate these values in x and y using fade f, weight and add octaves. Store raw values;
+    map field intensities and measure spectra before mapping.
+  pseudocode: |-
+    for pixel x: I[x]=0; for j=0..J-1: t=2^j*x+offset[j]; n=quintic_bilerp(corner_gradient_dot_products(t)); I[x]+=2^(-H*j)*n
+    return field(I)
+  validity_filters:
+    provenance: proposed
+    tests: Field gate F; on raw intensity fit a variogram across lags 4,8,16,32 with R²≥.85 and positive slope in
+      [.1,1.95]. Compare to fBm with matched empirical slope and contrast; no standalone training label if the two
+      ensembles overlap strongly.
+    shared_gates:
+      F: 'Raw field: all finite, nonzero variance, distinct 1st/99th percentiles. Display field: ≥5 occupied 8-bit
+        levels, histogram entropy ≥1.5 bits (base 2).'
+    also_enforce_finite_values: true
+  fractal_properties: Selected grid intervals range from 64 pixels to 64/2^(J−1) pixels. This is a designed frequency
+    band; the effective scaling range must be measured and reported. The finite sum is differentiable below its
+    finest scale.
+  cost_and_parallelism: O(JN²), independent pixels on GPU; deterministic integer hashes avoid storing gradient grids.
+  within_class_variation: Vary H and fresh gradient arrangements. Grid-aligned D4 is distributionally symmetric;
+    rotated square-grid artifacts can leak the class. Estimate 1,000–10,000 textures, with a substantial risk that
+    fBm and noise occupy one visual label.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Perlin2002_ImprovingNoise
+    role: research
+    summary: literature/octave-gradient-noise/Perlin2002_ImprovingNoise.md
+    url: https://doi.org/10.1145/566570.566636
+  - key: Perlin1985_ImageSynthesizer
+    role: research
+    summary: literature/octave-gradient-noise/Perlin1985_ImageSynthesizer.md
+    url: https://doi.org/10.1145/325334.325247
+  - key: Duncan2026_Noise
+    role: software
+    summary: literature/octave-gradient-noise/Duncan2026_Noise.md
+    url: https://github.com/caseman/noise
+  reference_implementations_and_licenses: Coherent noise and octave summation. Project identifies MIT licensing.
+    [Duncan2026_Noise](../literature/octave-gradient-noise/Duncan2026_Noise.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    base_cells: 4
+    octaves:
+    - 4
+    - 5
+    H:
+    - 0.2
+    - 0.8
+    offset_per_axis:
+    - 0
+    - 64
+  estimated_distinct_parents:
+    low: 1000
+    high: 10000
+    measured: false
+    unit: parent at 256 px
+    conditions: Vary H and fresh gradient arrangements. Grid-aligned D4 is distributionally symmetric; rotated square-grid
+      artifacts can leak the class. Estimate 1,000–10,000 textures, with a substantial risk that fBm and noise occupy
+      one visual label.
+  pilot_label: null
+- id: 27
+  slug: reaction-diffusion
+  name: Gray–Scott reaction–diffusion
+  status: control
+  rigor: limited-scale
+  spec: classes/27_reaction-diffusion.md
+  aliases_and_boundary: Pearson’s autocatalytic reaction–diffusion patterns. Two diffusing concentrations generate
+    spots and stripes, often at a preferred wavelength. Useful specificity control for fractality filters.
+  equation_latex: \partial_t U=D_u\nabla^2 U-UV^2+F(1-U),\qquad\partial_t V=D_v\nabla^2 V+UV^2-(F+k)V .
+  symbols_and_notation: Pearson Eq. (2), normalized typography. U,V are dimensionless concentrations on a 2D domain;
+    D_u,D_v diffusivities, F feed, k removal rate beyond feed, t time.
+  documented_domain: Published 2.5-square periodic domain, D_u=2e−5, D_v=1e−5, 256² mesh and dt=1; source phase
+    diagram maps F,k and shows homogeneous as well as patterned regimes. Uniform U=1,V=0 is a steady state.
+  parameter_sampler: Draw F in [.025,.055], k in [.052,.065]. Initialize U=1,V=0 then set center 20×20 to (.5,.25),
+    multiply patch values by independently sampled 1±.01 perturbations. This parameter box includes rejects by design.
+  iteration_render_and_stop: Periodic five-point Laplacian with dx=2.5/256. Forward Euler double-buffer, dt=.5,
+    total time 20000. Reject nonfinite or negative values below −1e−6. Compare a pilot against dt=.25. Render U
+    by field mapping; keep unnormalized field and elapsed time.
+  pseudocode: |-
+    U,V = central_perturbation()
+    repeat 40000: Lu,Lv = periodic_five_point_laplacian(U,V,dx); update both from old fields with Eq. (2) and dt=.5
+    return field(U)
+  validity_filters:
+    provenance: proposed
+    tests: Field gate F; spatial std(U)>.025 and ≥10% pixels differ by >.05 from U=1. For scale promotion compare
+      observed PSD to a narrow-band surrogate and require reproducible positive scaling in ≥4 lags across two resolutions.
+      Without evidence retain as negative/control data.
+    shared_gates:
+      F: 'Raw field: all finite, nonzero variance, distinct 1st/99th percentiles. Display field: ≥5 occupied 8-bit
+        levels, histogram entropy ≥1.5 bits (base 2).'
+    also_enforce_finite_values: true
+  fractal_properties: Pearson reports pattern regimes and characteristic spot size; a multiscale fractal exponent
+    is unverified. The limited-scale tag denotes a screening tier for this control, not a documented power law.
+  cost_and_parallelism: O(TN²) stencil steps, two concentration buffers. GPU friendly; physical domain and dt must
+    be tracked together.
+  within_class_variation: Feed, removal, perturbation seed and observation time change morphology. Shifts on the
+    torus and quarter turns are invariances. Estimate 50–500 control parents; shifted phases or adjacent frames
+    from one trajectory belong together.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Pearson1993_ComplexPatterns
+    role: research
+    summary: literature/reaction-diffusion/Pearson1993_ComplexPatterns.md
+    url: https://arxiv.org/abs/patt-sol/9304003
+  - key: Burkardt2026_GrayScott
+    role: software
+    summary: literature/reaction-diffusion/Burkardt2026_GrayScott.md
+    url: https://people.sc.fsu.edu/~jburkardt/py_src/gray_scott_pde/gray_scott_pde.html
+  reference_implementations_and_licenses: Gray–Scott example; author declares MIT terms for page material. [Burkardt2026_GrayScott](../literature/reaction-diffusion/Burkardt2026_GrayScott.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    F:
+    - 0.025
+    - 0.055
+    k:
+    - 0.052
+    - 0.065
+    Du: 2.0e-05
+    Dv: 1.0e-05
+    side: 256
+    domain_width: 2.5
+    time: 20000
+    dt: 0.5
+  estimated_distinct_parents:
+    low: 50
+    high: 500
+    measured: false
+    unit: parent at 256 px
+    conditions: Feed, removal, perturbation seed and observation time change morphology. Shifts on the torus and
+      quarter turns are invariances. Estimate 50–500 control parents; shifted phases or adjacent frames from one
+      trajectory belong together.
+  pilot_label: null
+- id: 28
+  slug: leaf-venation
+  name: Space-colonization leaf venation
+  status: control
+  rigor: limited-scale
+  spec: classes/28_leaf-venation.md
+  aliases_and_boundary: Open venation via competition for auxin sources. Nearest-source attraction can create tree-like
+    patterns without a rewriting grammar; dynamical space competition supplies a distinct mechanism.
+  equation_latex: d_v=\sum_{s\in S(v)}\frac{s-v}{\|s-v\|},\qquad v'=v+\ell\,d_v/\|d_v\| .
+  symbols_and_notation: Runions et al. §3, open-pattern rule rewritten. S(v) is the set of sources for which vein
+    node v is nearest, s their positions, ℓ segment length; v′ proposed new node. Skip vanishing vectors.
+  documented_domain: Source distinguishes open and closed venation, growth and source-birth schedules. Fixed-blade,
+    pregenerated sources here form a simplified open-pattern experiment. Zero kill radius or persistent source starvation
+    can stall.
+  parameter_sampler: Static unit disk; root at (0,−.95). Uniformly scatter 800–2500 attraction points (radius sqrt(U),
+    angle 2πV), step ℓ uniform [.012,.025], kill radius 1.8ℓ–2.8ℓ. No influence cutoff; all surviving sources choose
+    their nearest node.
+  iteration_render_and_stop: Assign sources to nearest node; compute new positions simultaneously, add one edge
+    per nonzero d_v; remove sources closer than kill radius to any vein, including new nodes. Stop when empty, no
+    progress or 400 steps. Draw centerlines with fixed width.
+  pseudocode: |-
+    nodes=[root]
+    while sources remain and iterations<400: assign sources to nearest node; append one child per nonzero normalized direction sum; remove sources within kill radius of a vein
+    return stroke(parent_child_edges)
+  validity_filters:
+    provenance: proposed
+    tests: Curve gate C; remove ≥90% of sources, ≥15 junctions, connected and E=V−1 in the construction graph. Check
+      no branch repeats its parent position. Apply L to the silhouette before promoting to a fractal label.
+    shared_gates:
+      C: 'Curve mask: coverage 0.002–0.48, larger span ≥0.45N, smaller ≥0.12N unless the spec overrides it. Keep
+        4/8 adjacency explicit.'
+      L: 'Finite-scale screen on named binary support or feature boundaries: use box sizes 2,4,8,16,32 final pixels,
+        fit log mean occupied boxes vs log reciprocal side over ≥4 consecutive sizes with slope in (1.02,1.98),
+        R²≥.95 and first/last local slopes differing by ≤.4. Log chosen interval in pixels and units. Recheck at
+        512; this gate can accept smooth textures and reject real fractals. For fields use the named variogram/PSD
+        test instead.'
+    also_enforce_finite_values: true
+  fractal_properties: Primary source demonstrates branching and reticulation, with separate algorithms. A noninteger
+    dimension of this simplified planar output has not been verified; tree topology alone is insufficient.
+  cost_and_parallelism: Brute force O(sum_t S_t V_t); k-d tree or Voronoi updates accelerate nearest-node assignment.
+    Source assignments are parallel.
+  within_class_variation: Attraction point arrangement and kill distance govern vein hierarchy. Rotate blade, root
+    and sources together. Estimate 100–1,000 unique parent trees; compare to bracketed plants and drainage after
+    matching outline, orientation and linewidth.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Runions2005_LeafVenation
+    role: research
+    summary: literature/leaf-venation/Runions2005_LeafVenation.md
+    url: https://algorithmicbotany.org/papers/venation.sig2005.pdf
+  - key: Prusinkiewicz1990_AlgorithmicBeauty
+    role: research
+    summary: literature/branching-grammar/Prusinkiewicz1990_AlgorithmicBeauty.md
+    url: https://algorithmicbotany.org/papers/abop/abop-ch1.pdf
+  reference_implementations_and_licenses: No separately licensed full reference implementation verified for this
+    profile. Use the recurrence and numeric fixtures below as a clean implementation specification.
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    source_count:
+    - 800
+    - 2500
+    step:
+    - 0.012
+    - 0.025
+    kill_in_steps:
+    - 1.8
+    - 2.8
+    max_iterations: 400
+  estimated_distinct_parents:
+    low: 100
+    high: 1000
+    measured: false
+    unit: parent at 256 px
+    conditions: Attraction point arrangement and kill distance govern vein hierarchy. Rotate blade, root and sources
+      together. Estimate 100–1,000 unique parent trees; compare to bracketed plants and drainage after matching
+      outline, orientation and linewidth.
+  pilot_label: null
+- id: 29
+  slug: additive-cellular-automata
+  name: Additive cellular-automaton spacetime
+  status: candidate
+  rigor: exact
+  spec: classes/29_additive-cellular-automata.md
+  aliases_and_boundary: Rule 150, trinomial coefficient parity. The modulo-two sum includes the current site. Rule
+    90 omits it and the single-seed gasket is assigned to affine IFS.
+  equation_latex: s_{t+1}(x)=s_t(x-1)\oplus s_t(x)\oplus s_t(x+1).
+  symbols_and_notation: Wolfram §2, Fig. 6, rewritten index notation. s_t(x)∈{0,1} is cell x at integer step t;
+    ⊕ denotes XOR. The output is a stack of successive rows.
+  documented_domain: Infinite zero exterior or a finite lattice wide enough to avoid wrap. The published dimension
+    concerns the single-site large-time construction. Periodic background, random full first rows and toroidal wrap
+    are separate regimes.
+  parameter_sampler: Generate 256 time rows on 1025 columns centered at zero, starting either from one central site
+    or 2–6 sites at distinct positions in [−48,48], always including center. Initially all other sites zero. Sparse
+    multisite patterns are XOR superpositions, not new classes.
+  iteration_render_and_stop: Save initial row; synchronously apply displayed XOR rule 255 times with zero exterior
+    and save each row. Find occupied bounding box over spacetime, render cells with equal aspect and pad to square.
+    For single seed the first four population counts must be 1,3,3,5.
+  pseudocode: |-
+    row = sparse_seed(); save(row)
+    repeat 255: row = left_zero(row) XOR row XOR right_zero(row); save(row)
+    return fit_spacetime_image(rows)
+  validity_filters:
+    provenance: proposed
+    tests: Support gate S; compare entire evolution against one-step recurrence; single-seed box slope near log₂(1+sqrt(5))
+      within .20 across available scales. Reject multisite shapes whose aligned 128² mask has IoU>.94 with a registered
+      gasket.
+    shared_gates:
+      S: 'Binary support on the final N×N canvas: occupancy 0.005–0.90, larger bounding-box side ≥0.45N and smaller
+        ≥0.12N. Threshold binary antialias coverage at 0.5; connectivity on the native mask.'
+    also_enforce_finite_values: true
+  fractal_properties: Single seed has exact recursive limit of dimension log₂(1+sqrt(5))≈1.694, distinct from log₂3
+    for Rule 90. No separate theorem is assumed for every sparse superposition.
+  cost_and_parallelism: O(TW) bit operations or O(TW/wordsize) using packed XOR shifts; row barrier per time step,
+    independent cells or words on GPU.
+  within_class_variation: Relative seed separation changes interference. Mirror and translate the seed without changing
+    the law; reversing time is not an invariance. Estimate 1 canonical single-seed parent and 30–300 sparse-parent
+    shapes at 256 px after quotienting reflections and near-collisions.
+  confidence:
+    assertions about original rule: verified-primary where explicitly identified in the notation field
+    literature synthesis and cited review results: secondary-only unless attributed to a named primary theorem or
+      experiment
+    operating ranges, numerical cutoffs, augmentations, costs, capacity and label decisions: inference
+  references:
+  - key: Wolfram1983_CellularAutomata
+    role: research
+    summary: literature/affine-ifs/Wolfram1983_CellularAutomata.md
+    url: https://content.wolfram.com/sw-publications/2020/08/statistical-mechanics-cellular-automata.pdf
+  - key: Antunes2026_CellPyLib
+    role: software
+    summary: literature/additive-cellular-automata/Antunes2026_CellPyLib.md
+    url: https://github.com/lantunes/cellpylib
+  - key: Peitgen2004_ChaosFractals
+    role: review
+    summary: literature/affine-ifs/Peitgen2004_ChaosFractals.md
+    url: https://doi.org/10.1007/b97624
+  reference_implementations_and_licenses: Elementary CA implementation, Apache-2.0 license. [Antunes2026_CellPyLib](../literature/additive-cellular-automata/Antunes2026_CellPyLib.md).
+  capacity_status: proposed planning range at 256 px; unmeasured
+  proposed_sampler_settings:
+    rows: 256
+    columns: 1025
+    sparse_seed_count:
+    - 2
+    - 6
+    seed_offset:
+    - -48
+    - 48
+    exterior: 0
+  estimated_distinct_parents:
+    low: 30
+    high: 300
+    measured: false
+    unit: parent at 256 px
+    conditions: Relative seed separation changes interference. Mirror and translate the seed without changing the
+      law; reversing time is not an invariance. Estimate 1 canonical single-seed parent and 30–300 sparse-parent
+      shapes at 256 px after quotienting reflections and near-collisions.
+  pilot_label: additive-cellular-automata
+pilot_training_label_count: 21
