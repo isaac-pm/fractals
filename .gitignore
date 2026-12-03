@@ -10,3 +10,4 @@ __pycache__/
 
 # Source PDFs are kept locally only (redistribution rights unverified)
 literature/**/*.pdf
+generator/runs/final/hpc_logs/

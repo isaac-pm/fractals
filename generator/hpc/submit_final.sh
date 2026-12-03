@@ -1,7 +1,9 @@
 #!/bin/bash
-# Run on the Kabré login node: class-20 job + CPU array + GPU job + dependent merge.
+# Run on the cluster login node: class-20 job + CPU array + GPU job + dependent merge.
+# Logs go to generator/hpc/logs/.
 set -euo pipefail
-cd <WORKDIR>/generator/hpc
+cd "$(dirname "$0")"
+mkdir -p logs
 c20=$(sbatch --parsable kabre_c20.sbatch)
 cpu=$(sbatch --parsable kabre_cpu.sbatch)
 gpu=$(sbatch --parsable kabre_gpu.sbatch)

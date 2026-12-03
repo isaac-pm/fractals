@@ -39,7 +39,6 @@ reports/<slug>_dedup_pairs.json   near-duplicate pairs that were verified
 rejections/<slug>.csv      every rejected attempt, with params and reason codes
 contact_sheets/<slug>.png  32 parents per class at native resolution: look here first
 summary.md                 one-line-per-class table of the run
-hpc_logs/                  Slurm logs of the Kabré jobs
 ```
 
 ## Classes

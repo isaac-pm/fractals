@@ -58,4 +58,5 @@ classes write their outputs only when complete, so stop a run between classes
 views, seed 0). `submit_final.sh` submits a 19-task CPU array on `dribe` (`kabre_cpu.sbatch`),
 class 20 on a 36-core node (`kabre_c20.sbatch`, 5.6 h), 08/09 on an L40S (`kabre_gpu.sbatch`)
 and a dependent merge of `manifest.csv` and `summary.md` (`kabre_merge.sbatch`).
-`kabre_test.sbatch` is the smoke test (pytest plus 8 parents of 6 classes).
+`kabre_test.sbatch` is the smoke test (pytest plus 8 parents of 6 classes). Scripts use paths
+relative to the checkout. Submit from `generator/hpc/` (`./submit_final.sh`); logs go to `hpc/logs/`.
