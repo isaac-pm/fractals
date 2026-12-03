@@ -1,0 +1,114 @@
+{
+ "class_id": 1,
+ "slug": "affine-ifs",
+ "generator_version": "01.1",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 512,
+ "failed_attempts": 0,
+ "attempt_reject_rate": 0.0,
+ "first_attempt_reject_rate": 0.0,
+ "reject_rate_above_threshold": false,
+ "reasons": {},
+ "by_stratum": {
+  "grid=3x3,profile=carpet": {
+   "parents": 60,
+   "accepted": 60,
+   "attempts": 60,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "grid=4x3,profile=carpet": {
+   "parents": 62,
+   "accepted": 62,
+   "attempts": 62,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "grid=4x4,profile=carpet": {
+   "parents": 58,
+   "accepted": 58,
+   "attempts": 58,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "profile=dust": {
+   "parents": 166,
+   "accepted": 166,
+   "attempts": 166,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "profile=triangle": {
+   "parents": 166,
+   "accepted": 166,
+   "attempts": 166,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 59,
+  "kept_parents": 453,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 3430,
+  "verified_near_duplicate_pairs": 7,
+  "distinct_parents": 446,
+  "largest_group": 3,
+  "split_groups": 446
+ },
+ "images_written": 904,
+ "splits": {
+  "train": 728,
+  "val": 88,
+  "test": 88
+ },
+ "framing": {
+  "views": 904,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 11.0,
+  "empty_margin_area_frac_mean": 0.2129450435132052,
+  "empty_margin_area_frac_p5_p95": [
+   0.16448974609375,
+   0.27874755859375
+  ],
+  "eta2_margin_vs_stratum": 0.5648983932022864,
+  "margin_by_stratum": {
+   "grid=3x3,profile=carpet": 0.2216,
+   "grid=4x3,profile=carpet": 0.1908,
+   "grid=4x4,profile=carpet": 0.1645,
+   "profile=dust": 0.1645,
+   "profile=triangle": 0.2787
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 3,
+  "max_mean_abs_diff": 0.06712722778320312,
+  "min_correlation": 0.9797834236658305
+ },
+ "seconds": 156.207296513021,
+ "seconds_per_parent_mean": 0.5434326262256945,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

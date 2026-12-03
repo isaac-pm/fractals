@@ -1,0 +1,114 @@
+{
+ "class_id": 19,
+ "slug": "loewner-trace",
+ "generator_version": "19.1",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 512,
+ "failed_attempts": 0,
+ "attempt_reject_rate": 0.0,
+ "first_attempt_reject_rate": 0.0,
+ "reject_rate_above_threshold": false,
+ "reasons": {},
+ "by_stratum": {
+  "kappa_bin=0": {
+   "parents": 101,
+   "accepted": 101,
+   "attempts": 101,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "kappa_bin=1": {
+   "parents": 105,
+   "accepted": 105,
+   "attempts": 105,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "kappa_bin=2": {
+   "parents": 104,
+   "accepted": 104,
+   "attempts": 104,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "kappa_bin=3": {
+   "parents": 112,
+   "accepted": 112,
+   "attempts": 112,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "kappa_bin=4": {
+   "parents": 90,
+   "accepted": 90,
+   "attempts": 90,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 0,
+  "kept_parents": 512,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 32,
+  "verified_near_duplicate_pairs": 0,
+  "distinct_parents": 512,
+  "largest_group": 1,
+  "split_groups": 512
+ },
+ "images_written": 1024,
+ "splits": {
+  "train": 804,
+  "val": 110,
+  "test": 110
+ },
+ "framing": {
+  "views": 1024,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 11.0,
+  "empty_margin_area_frac_mean": 0.4639746844768524,
+  "empty_margin_area_frac_p5_p95": [
+   0.196502685546875,
+   0.7705642700195307
+  ],
+  "eta2_margin_vs_stratum": 0.026073870707186166,
+  "margin_by_stratum": {
+   "kappa_bin=0": 0.5029,
+   "kappa_bin=1": 0.4499,
+   "kappa_bin=2": 0.4175,
+   "kappa_bin=3": 0.4721,
+   "kappa_bin=4": 0.4803
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 0,
+  "max_mean_abs_diff": 0.019653993494370404,
+  "min_correlation": 0.9946802537939543
+ },
+ "seconds": 129.55753853172064,
+ "seconds_per_parent_mean": 0.5616664281515114,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

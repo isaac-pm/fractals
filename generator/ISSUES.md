@@ -11,7 +11,7 @@ Phase 2 (all 22 candidate classes). Each entry gives:
 Nothing here was resolved silently. All numbers are from `runs/final`, the final
 campaign on Kabré (512 parents per class, 2 views per parent, master seed 0, 256 px,
 thresholds `thr-0d9e0deb3814`; scripts in `hpc/`), unless stated otherwise. For
-classes 01–19 the numbers match the earlier local run `runs/p2`; 20–22 never finished there. **Status tags:** OPEN, RESOLVED (by the review or a code change),
+classes 01–19 the numbers match the earlier local run `runs/p2` (since deleted); 20–22 never finished there. **Status tags:** OPEN, RESOLVED (by the review or a code change),
 DECISION (my choice, can be changed), NEEDS-DECISION (blocked on you).
 
 ---------------------------------------------------------------------------------

@@ -1,0 +1,80 @@
+{
+ "class_id": 22,
+ "slug": "optimal-drainage",
+ "generator_version": "22.1",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 515,
+ "failed_attempts": 3,
+ "attempt_reject_rate": 0.005825242718446602,
+ "first_attempt_reject_rate": 0.005859375,
+ "reject_rate_above_threshold": false,
+ "reasons": {
+  "22.not_converged": 3
+ },
+ "by_stratum": {
+  "all": {
+   "parents": 512,
+   "accepted": 512,
+   "attempts": 515,
+   "failed_attempts": 3,
+   "exhausted": 0,
+   "reject_rate": 0.005825242718446602
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 0,
+  "kept_parents": 512,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 2,
+  "verified_near_duplicate_pairs": 0,
+  "distinct_parents": 512,
+  "largest_group": 1,
+  "split_groups": 512
+ },
+ "images_written": 1024,
+ "splits": {
+  "train": 818,
+  "test": 100,
+  "val": 106
+ },
+ "framing": {
+  "views": 1024,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 1.0,
+  "empty_margin_area_frac_mean": 0.06586943566799164,
+  "empty_margin_area_frac_p5_p95": [
+   0.042510986328125,
+   0.0843353271484375
+  ],
+  "eta2_margin_vs_stratum": 0.0,
+  "margin_by_stratum": {
+   "all": 0.0659
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 0,
+  "max_mean_abs_diff": 0.04040911805395986,
+  "min_correlation": 0.998661167264987
+ },
+ "seconds": 203.70564659498632,
+ "seconds_per_parent_mean": 1.352292963765649,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

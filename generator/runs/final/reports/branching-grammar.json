@@ -1,0 +1,96 @@
+{
+ "class_id": 10,
+ "slug": "branching-grammar",
+ "generator_version": "10.1",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 512,
+ "failed_attempts": 0,
+ "attempt_reject_rate": 0.0,
+ "first_attempt_reject_rate": 0.0,
+ "reject_rate_above_threshold": false,
+ "reasons": {},
+ "by_stratum": {
+  "profile=1.24a": {
+   "parents": 185,
+   "accepted": 185,
+   "attempts": 185,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "profile=1.24b": {
+   "parents": 168,
+   "accepted": 168,
+   "attempts": 168,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "profile=stochastic": {
+   "parents": 159,
+   "accepted": 159,
+   "attempts": 159,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 1,
+  "kept_parents": 511,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 24271,
+  "verified_near_duplicate_pairs": 65,
+  "distinct_parents": 446,
+  "largest_group": 4,
+  "split_groups": 211
+ },
+ "images_written": 1022,
+ "splits": {
+  "train": 834,
+  "test": 80,
+  "val": 108
+ },
+ "framing": {
+  "views": 1022,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 11.0,
+  "empty_margin_area_frac_mean": 0.5615726777018866,
+  "empty_margin_area_frac_p5_p95": [
+   0.285888671875,
+   0.7677352905273435
+  ],
+  "eta2_margin_vs_stratum": 0.12958726440541765,
+  "margin_by_stratum": {
+   "profile=1.24a": 0.6209,
+   "profile=1.24b": 0.4942,
+   "profile=stochastic": 0.5642
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 0,
+  "max_mean_abs_diff": 0.04718135758942249,
+  "min_correlation": 0.9878846554308693
+ },
+ "seconds": 163.11442808900028,
+ "seconds_per_parent_mean": 0.12080978252197383,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

@@ -1,0 +1,222 @@
+{
+ "class_id": 2,
+ "slug": "recursive-percolation",
+ "generator_version": "02.2",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 599,
+ "failed_attempts": 87,
+ "attempt_reject_rate": 0.14524207011686144,
+ "first_attempt_reject_rate": 0.111328125,
+ "reject_rate_above_threshold": false,
+ "reasons": {
+  "02.root_children": 63,
+  "02.child_mask_diversity": 34,
+  "02.mass_fraction": 22,
+  "S.bbox_short": 6,
+  "S.occupancy": 5,
+  "S.bbox_long": 2,
+  "02.extinct": 2
+ },
+ "by_stratum": {
+  "M=2,p_bin=0": {
+   "parents": 45,
+   "accepted": 45,
+   "attempts": 80,
+   "failed_attempts": 35,
+   "exhausted": 0,
+   "reject_rate": 0.4375
+  },
+  "M=2,p_bin=1": {
+   "parents": 23,
+   "accepted": 23,
+   "attempts": 38,
+   "failed_attempts": 15,
+   "exhausted": 0,
+   "reject_rate": 0.39473684210526316
+  },
+  "M=2,p_bin=2": {
+   "parents": 32,
+   "accepted": 32,
+   "attempts": 40,
+   "failed_attempts": 8,
+   "exhausted": 0,
+   "reject_rate": 0.2
+  },
+  "M=2,p_bin=3": {
+   "parents": 37,
+   "accepted": 37,
+   "attempts": 44,
+   "failed_attempts": 7,
+   "exhausted": 0,
+   "reject_rate": 0.1590909090909091
+  },
+  "M=2,p_bin=4": {
+   "parents": 36,
+   "accepted": 36,
+   "attempts": 51,
+   "failed_attempts": 15,
+   "exhausted": 0,
+   "reject_rate": 0.29411764705882354
+  },
+  "M=3,p_bin=0": {
+   "parents": 39,
+   "accepted": 39,
+   "attempts": 43,
+   "failed_attempts": 4,
+   "exhausted": 0,
+   "reject_rate": 0.09302325581395349
+  },
+  "M=3,p_bin=1": {
+   "parents": 37,
+   "accepted": 37,
+   "attempts": 39,
+   "failed_attempts": 2,
+   "exhausted": 0,
+   "reject_rate": 0.05128205128205128
+  },
+  "M=3,p_bin=2": {
+   "parents": 30,
+   "accepted": 30,
+   "attempts": 31,
+   "failed_attempts": 1,
+   "exhausted": 0,
+   "reject_rate": 0.03225806451612903
+  },
+  "M=3,p_bin=3": {
+   "parents": 26,
+   "accepted": 26,
+   "attempts": 26,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "M=3,p_bin=4": {
+   "parents": 43,
+   "accepted": 43,
+   "attempts": 43,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "M=4,p_bin=0": {
+   "parents": 27,
+   "accepted": 27,
+   "attempts": 27,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "M=4,p_bin=1": {
+   "parents": 35,
+   "accepted": 35,
+   "attempts": 35,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "M=4,p_bin=2": {
+   "parents": 32,
+   "accepted": 32,
+   "attempts": 32,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "M=4,p_bin=3": {
+   "parents": 34,
+   "accepted": 34,
+   "attempts": 34,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "M=4,p_bin=4": {
+   "parents": 36,
+   "accepted": 36,
+   "attempts": 36,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  }
+ },
+ "view_attempt_failures": 8,
+ "view_failure_reasons": {
+  "S.bbox_long": 5,
+  "S.occupancy": 3,
+  "S.bbox_short": 5
+ },
+ "view_meta_counts": {
+  "M=2": 346,
+  "M=4": 328,
+  "M=3": 350
+ },
+ "degeneracy_flags_on_views": {
+  "nearly_empty": 1
+ },
+ "views_flagged_degenerate": 1,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 0,
+  "kept_parents": 512,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 0,
+  "verified_near_duplicate_pairs": 0,
+  "distinct_parents": 512,
+  "largest_group": 1,
+  "split_groups": 512
+ },
+ "images_written": 1024,
+ "splits": {
+  "train": 814,
+  "test": 112,
+  "val": 98
+ },
+ "framing": {
+  "views": 1024,
+  "touch_all_edges_frac": 0.8369140625,
+  "min_margin_px_median": 0.0,
+  "empty_margin_area_frac_mean": 0.043293267488479614,
+  "empty_margin_area_frac_p5_p95": [
+   0.0,
+   0.2683593749999993
+  ],
+  "eta2_margin_vs_stratum": 0.18047588342730853,
+  "margin_by_stratum": {
+   "M=2,p_bin=0": 0.0606,
+   "M=2,p_bin=1": 0.0438,
+   "M=2,p_bin=2": 0.03,
+   "M=2,p_bin=3": 0.0245,
+   "M=2,p_bin=4": 0.0,
+   "M=3,p_bin=0": 0.1822,
+   "M=3,p_bin=1": 0.1449,
+   "M=3,p_bin=2": 0.0336,
+   "M=3,p_bin=3": 0.057,
+   "M=3,p_bin=4": 0.0243,
+   "M=4,p_bin=0": 0.0093,
+   "M=4,p_bin=1": 0.0071,
+   "M=4,p_bin=2": 0.002,
+   "M=4,p_bin=3": 0.0,
+   "M=4,p_bin=4": 0.0
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 0,
+  "max_mean_abs_diff": 0.0,
+  "min_correlation": 0.9999999999999998
+ },
+ "seconds": 114.33014321513474,
+ "seconds_per_parent_mean": 0.0867970504295954,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

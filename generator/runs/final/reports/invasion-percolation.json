@@ -1,0 +1,107 @@
+{
+ "class_id": 15,
+ "slug": "invasion-percolation",
+ "generator_version": "15.1",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 1236,
+ "failed_attempts": 724,
+ "attempt_reject_rate": 0.5857605177993528,
+ "first_attempt_reject_rate": 0.48828125,
+ "reject_rate_above_threshold": true,
+ "reasons": {
+  "S.bbox_long": 724
+ },
+ "by_stratum": {
+  "radius_bin=0": {
+   "parents": 145,
+   "accepted": 145,
+   "attempts": 556,
+   "failed_attempts": 411,
+   "exhausted": 0,
+   "reject_rate": 0.7392086330935251
+  },
+  "radius_bin=1": {
+   "parents": 125,
+   "accepted": 125,
+   "attempts": 322,
+   "failed_attempts": 197,
+   "exhausted": 0,
+   "reject_rate": 0.6118012422360248
+  },
+  "radius_bin=2": {
+   "parents": 124,
+   "accepted": 124,
+   "attempts": 210,
+   "failed_attempts": 86,
+   "exhausted": 0,
+   "reject_rate": 0.4095238095238095
+  },
+  "radius_bin=3": {
+   "parents": 118,
+   "accepted": 118,
+   "attempts": 148,
+   "failed_attempts": 30,
+   "exhausted": 0,
+   "reject_rate": 0.20270270270270271
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 0,
+  "kept_parents": 512,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 1188,
+  "verified_near_duplicate_pairs": 0,
+  "distinct_parents": 512,
+  "largest_group": 1,
+  "split_groups": 512
+ },
+ "images_written": 1024,
+ "splits": {
+  "test": 98,
+  "train": 836,
+  "val": 90
+ },
+ "framing": {
+  "views": 1024,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 41.5,
+  "empty_margin_area_frac_mean": 0.7913095355033875,
+  "empty_margin_area_frac_p5_p95": [
+   0.6822135925292969,
+   0.8720046997070312
+  ],
+  "eta2_margin_vs_stratum": 0.09346930957351272,
+  "margin_by_stratum": {
+   "radius_bin=0": 0.815,
+   "radius_bin=1": 0.7973,
+   "radius_bin=2": 0.7831,
+   "radius_bin=3": 0.7644
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 0,
+  "max_mean_abs_diff": 0.0,
+  "min_correlation": 0.9999999999999998
+ },
+ "seconds": 129.87147327885032,
+ "seconds_per_parent_mean": 0.1370559141287231,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

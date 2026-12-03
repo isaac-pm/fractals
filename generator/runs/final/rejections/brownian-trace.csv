@@ -1,0 +1,2 @@
+class_id,generator_id,parent_index,attempt,parent_seed,stratum,params_json,reasons,diagnostics_json
+4,brownian-trace,250,0,9eb4c00c3777b3e927ff584b1591bf5b,all,"{""T"":1.0,""steps"":42801}",04.step_resolution,"{""S"":{""bbox_long"":234,""bbox_short"":207,""occupancy"":0.2426605224609375},""aspect"":1.128586104642775,""frac_steps_below_2px"":0.7946543305062966,""max_step_px"":5.627102211156589,""one_px_occupied_frac"":0.2426605224609375}"

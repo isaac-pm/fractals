@@ -1,0 +1,105 @@
+{
+ "class_id": 6,
+ "slug": "directed-drainage",
+ "generator_version": "06.2",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 512,
+ "failed_attempts": 0,
+ "attempt_reject_rate": 0.0,
+ "first_attempt_reject_rate": 0.0,
+ "reject_rate_above_threshold": false,
+ "reasons": {},
+ "by_stratum": {
+  "threshold_bin=0": {
+   "parents": 124,
+   "accepted": 124,
+   "attempts": 124,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "threshold_bin=1": {
+   "parents": 134,
+   "accepted": 134,
+   "attempts": 134,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "threshold_bin=2": {
+   "parents": 139,
+   "accepted": 139,
+   "attempts": 139,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  },
+  "threshold_bin=3": {
+   "parents": 115,
+   "accepted": 115,
+   "attempts": 115,
+   "failed_attempts": 0,
+   "exhausted": 0,
+   "reject_rate": 0.0
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 0,
+  "kept_parents": 512,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 0,
+  "verified_near_duplicate_pairs": 0,
+  "distinct_parents": 512,
+  "largest_group": 1,
+  "split_groups": 512
+ },
+ "images_written": 1023,
+ "splits": {
+  "train": 819,
+  "val": 102,
+  "test": 102
+ },
+ "framing": {
+  "views": 1023,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 0.0,
+  "empty_margin_area_frac_mean": 0.027653042521994135,
+  "empty_margin_area_frac_p5_p95": [
+   0.01171875,
+   0.04296875
+  ],
+  "eta2_margin_vs_stratum": 0.8733578136867696,
+  "margin_by_stratum": {
+   "threshold_bin=0": 0.0156,
+   "threshold_bin=1": 0.0243,
+   "threshold_bin=2": 0.0322,
+   "threshold_bin=3": 0.0389
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 16,
+  "max_mean_abs_diff": 0.149688720703125,
+  "min_correlation": 0.9965320976910657
+ },
+ "seconds": 167.44648452522233,
+ "seconds_per_parent_mean": 0.2745316411001113,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

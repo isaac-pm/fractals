@@ -1,7 +1,8 @@
 .aws/
 .codex/
 .agents/
-generator/runs/
+generator/runs/*
+!generator/runs/final/
 generator/.venv/
 __pycache__/
 *.egg-info/

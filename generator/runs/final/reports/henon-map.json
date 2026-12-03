@@ -1,0 +1,93 @@
+{
+ "class_id": 11,
+ "slug": "henon-map",
+ "generator_version": "11.1",
+ "threshold_version": "thr-0d9e0deb3814",
+ "resolution": 256,
+ "master_seed": 0,
+ "parents_requested": 512,
+ "parents_accepted": 512,
+ "parents_exhausted": 0,
+ "attempts": 548,
+ "failed_attempts": 36,
+ "attempt_reject_rate": 0.06569343065693431,
+ "first_attempt_reject_rate": 0.064453125,
+ "reject_rate_above_threshold": false,
+ "reasons": {
+  "11.effective_bins": 21,
+  "11.bins": 19,
+  "S.occupancy": 18,
+  "exception.ValueError": 15,
+  "11.transient": 1
+ },
+ "by_stratum": {
+  "band=broad": {
+   "parents": 256,
+   "accepted": 256,
+   "attempts": 288,
+   "failed_attempts": 32,
+   "exhausted": 0,
+   "reject_rate": 0.1111111111111111
+  },
+  "band=narrow": {
+   "parents": 256,
+   "accepted": 256,
+   "attempts": 260,
+   "failed_attempts": 4,
+   "exhausted": 0,
+   "reject_rate": 0.015384615384615385
+  }
+ },
+ "view_attempt_failures": 0,
+ "view_failure_reasons": {},
+ "view_meta_counts": {},
+ "degeneracy_flags_on_views": {},
+ "views_flagged_degenerate": 0,
+ "dedup": {
+  "accepted": 512,
+  "exact_duplicate_parents": 0,
+  "kept_parents": 512,
+  "cross_parent_identical_views": 0,
+  "phash_candidate_pairs": 365016,
+  "verified_near_duplicate_pairs": 232,
+  "distinct_parents": 280,
+  "largest_group": 18,
+  "split_groups": 32
+ },
+ "images_written": 1024,
+ "splits": {
+  "train": 922,
+  "val": 52,
+  "test": 50
+ },
+ "framing": {
+  "views": 1024,
+  "touch_all_edges_frac": 0.0,
+  "min_margin_px_median": 11.0,
+  "empty_margin_area_frac_mean": 0.7511907815933228,
+  "empty_margin_area_frac_p5_p95": [
+   0.73577880859375,
+   0.771484375
+  ],
+  "eta2_margin_vs_stratum": 0.11144274469399101,
+  "margin_by_stratum": {
+   "band=broad": 0.7549,
+   "band=narrow": 0.7474
+  }
+ },
+ "resolution_consistency": {
+  "n": 16,
+  "failed": 0,
+  "max_mean_abs_diff": 0.0087127685546875,
+  "min_correlation": 0.9780584006300189
+ },
+ "seconds": 212.52513370709494,
+ "seconds_per_parent_mean": 0.10797375059064507,
+ "machine": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-5.14.0-611.55.1.el9_7.x86_64-x86_64-with-glibc2.34",
+  "float": "float64",
+  "gpu": false
+ }
+}

@@ -1,0 +1,1282 @@
+[
+{
+"parent_a": 0,
+"parent_b": 188,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0825,
+"verified": false
+},
+{
+"parent_a": 1,
+"parent_b": 344,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0589,
+"verified": false
+},
+{
+"parent_a": 2,
+"parent_b": 102,
+"hamming": 6,
+"op": "id",
+"iou": 0.0862,
+"verified": false
+},
+{
+"parent_a": 4,
+"parent_b": 240,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0756,
+"verified": false
+},
+{
+"parent_a": 5,
+"parent_b": 95,
+"hamming": 6,
+"op": "id",
+"iou": 0.0764,
+"verified": false
+},
+{
+"parent_a": 5,
+"parent_b": 95,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0591,
+"verified": false
+},
+{
+"parent_a": 5,
+"parent_b": 204,
+"hamming": 6,
+"op": "fh",
+"iou": 0.072,
+"verified": false
+},
+{
+"parent_a": 7,
+"parent_b": 288,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0607,
+"verified": false
+},
+{
+"parent_a": 7,
+"parent_b": 43,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0809,
+"verified": false
+},
+{
+"parent_a": 7,
+"parent_b": 172,
+"hamming": 6,
+"op": "id",
+"iou": 0.0725,
+"verified": false
+},
+{
+"parent_a": 8,
+"parent_b": 120,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0788,
+"verified": false
+},
+{
+"parent_a": 10,
+"parent_b": 38,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0919,
+"verified": false
+},
+{
+"parent_a": 10,
+"parent_b": 70,
+"hamming": 6,
+"op": "fh",
+"iou": 0.1046,
+"verified": false
+},
+{
+"parent_a": 10,
+"parent_b": 165,
+"hamming": 6,
+"op": "id",
+"iou": 0.0801,
+"verified": false
+},
+{
+"parent_a": 11,
+"parent_b": 49,
+"hamming": 6,
+"op": "fh",
+"iou": 0.095,
+"verified": false
+},
+{
+"parent_a": 19,
+"parent_b": 150,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0699,
+"verified": false
+},
+{
+"parent_a": 19,
+"parent_b": 471,
+"hamming": 6,
+"op": "fh",
+"iou": 0.052,
+"verified": false
+},
+{
+"parent_a": 21,
+"parent_b": 28,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0696,
+"verified": false
+},
+{
+"parent_a": 21,
+"parent_b": 502,
+"hamming": 6,
+"op": "id",
+"iou": 0.0471,
+"verified": false
+},
+{
+"parent_a": 25,
+"parent_b": 504,
+"hamming": 6,
+"op": "id",
+"iou": 0.057,
+"verified": false
+},
+{
+"parent_a": 26,
+"parent_b": 204,
+"hamming": 6,
+"op": "id",
+"iou": 0.0678,
+"verified": false
+},
+{
+"parent_a": 26,
+"parent_b": 111,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0613,
+"verified": false
+},
+{
+"parent_a": 26,
+"parent_b": 353,
+"hamming": 6,
+"op": "id",
+"iou": 0.0526,
+"verified": false
+},
+{
+"parent_a": 27,
+"parent_b": 439,
+"hamming": 6,
+"op": "id",
+"iou": 0.0551,
+"verified": false
+},
+{
+"parent_a": 28,
+"parent_b": 119,
+"hamming": 4,
+"op": "id",
+"iou": 0.0472,
+"verified": false
+},
+{
+"parent_a": 33,
+"parent_b": 272,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0616,
+"verified": false
+},
+{
+"parent_a": 34,
+"parent_b": 174,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0851,
+"verified": false
+},
+{
+"parent_a": 34,
+"parent_b": 176,
+"hamming": 6,
+"op": "id",
+"iou": 0.0608,
+"verified": false
+},
+{
+"parent_a": 34,
+"parent_b": 203,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0907,
+"verified": false
+},
+{
+"parent_a": 35,
+"parent_b": 426,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0638,
+"verified": false
+},
+{
+"parent_a": 35,
+"parent_b": 460,
+"hamming": 4,
+"op": "id",
+"iou": 0.089,
+"verified": false
+},
+{
+"parent_a": 37,
+"parent_b": 117,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0633,
+"verified": false
+},
+{
+"parent_a": 40,
+"parent_b": 88,
+"hamming": 6,
+"op": "id",
+"iou": 0.0627,
+"verified": false
+},
+{
+"parent_a": 40,
+"parent_b": 407,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0832,
+"verified": false
+},
+{
+"parent_a": 40,
+"parent_b": 420,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0481,
+"verified": false
+},
+{
+"parent_a": 40,
+"parent_b": 292,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0872,
+"verified": false
+},
+{
+"parent_a": 41,
+"parent_b": 372,
+"hamming": 6,
+"op": "id",
+"iou": 0.0814,
+"verified": false
+},
+{
+"parent_a": 46,
+"parent_b": 259,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0598,
+"verified": false
+},
+{
+"parent_a": 46,
+"parent_b": 305,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0681,
+"verified": false
+},
+{
+"parent_a": 50,
+"parent_b": 219,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0846,
+"verified": false
+},
+{
+"parent_a": 54,
+"parent_b": 476,
+"hamming": 6,
+"op": "id",
+"iou": 0.0843,
+"verified": false
+},
+{
+"parent_a": 54,
+"parent_b": 476,
+"hamming": 6,
+"op": "id",
+"iou": 0.0911,
+"verified": false
+},
+{
+"parent_a": 55,
+"parent_b": 142,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0802,
+"verified": false
+},
+{
+"parent_a": 59,
+"parent_b": 260,
+"hamming": 6,
+"op": "fh",
+"iou": 0.062,
+"verified": false
+},
+{
+"parent_a": 59,
+"parent_b": 177,
+"hamming": 6,
+"op": "id",
+"iou": 0.075,
+"verified": false
+},
+{
+"parent_a": 62,
+"parent_b": 273,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0599,
+"verified": false
+},
+{
+"parent_a": 64,
+"parent_b": 354,
+"hamming": 6,
+"op": "fh",
+"iou": 0.067,
+"verified": false
+},
+{
+"parent_a": 66,
+"parent_b": 181,
+"hamming": 6,
+"op": "id",
+"iou": 0.0324,
+"verified": false
+},
+{
+"parent_a": 70,
+"parent_b": 245,
+"hamming": 6,
+"op": "id",
+"iou": 0.0632,
+"verified": false
+},
+{
+"parent_a": 76,
+"parent_b": 425,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0839,
+"verified": false
+},
+{
+"parent_a": 79,
+"parent_b": 452,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0858,
+"verified": false
+},
+{
+"parent_a": 80,
+"parent_b": 136,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0773,
+"verified": false
+},
+{
+"parent_a": 80,
+"parent_b": 476,
+"hamming": 6,
+"op": "id",
+"iou": 0.0604,
+"verified": false
+},
+{
+"parent_a": 80,
+"parent_b": 476,
+"hamming": 6,
+"op": "id",
+"iou": 0.0605,
+"verified": false
+},
+{
+"parent_a": 82,
+"parent_b": 173,
+"hamming": 6,
+"op": "id",
+"iou": 0.0862,
+"verified": false
+},
+{
+"parent_a": 83,
+"parent_b": 214,
+"hamming": 6,
+"op": "id",
+"iou": 0.0798,
+"verified": false
+},
+{
+"parent_a": 83,
+"parent_b": 323,
+"hamming": 6,
+"op": "id",
+"iou": 0.0824,
+"verified": false
+},
+{
+"parent_a": 84,
+"parent_b": 327,
+"hamming": 4,
+"op": "fh",
+"iou": 0.071,
+"verified": false
+},
+{
+"parent_a": 88,
+"parent_b": 266,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0949,
+"verified": false
+},
+{
+"parent_a": 88,
+"parent_b": 420,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0479,
+"verified": false
+},
+{
+"parent_a": 89,
+"parent_b": 448,
+"hamming": 6,
+"op": "fh",
+"iou": 0.096,
+"verified": false
+},
+{
+"parent_a": 91,
+"parent_b": 389,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0788,
+"verified": false
+},
+{
+"parent_a": 93,
+"parent_b": 422,
+"hamming": 6,
+"op": "fh",
+"iou": 0.1012,
+"verified": false
+},
+{
+"parent_a": 97,
+"parent_b": 506,
+"hamming": 6,
+"op": "id",
+"iou": 0.075,
+"verified": false
+},
+{
+"parent_a": 105,
+"parent_b": 506,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0756,
+"verified": false
+},
+{
+"parent_a": 107,
+"parent_b": 498,
+"hamming": 6,
+"op": "id",
+"iou": 0.0958,
+"verified": false
+},
+{
+"parent_a": 108,
+"parent_b": 163,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0967,
+"verified": false
+},
+{
+"parent_a": 108,
+"parent_b": 301,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0922,
+"verified": false
+},
+{
+"parent_a": 108,
+"parent_b": 507,
+"hamming": 6,
+"op": "id",
+"iou": 0.0932,
+"verified": false
+},
+{
+"parent_a": 111,
+"parent_b": 477,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0982,
+"verified": false
+},
+{
+"parent_a": 112,
+"parent_b": 135,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0823,
+"verified": false
+},
+{
+"parent_a": 114,
+"parent_b": 272,
+"hamming": 6,
+"op": "id",
+"iou": 0.0732,
+"verified": false
+},
+{
+"parent_a": 114,
+"parent_b": 206,
+"hamming": 6,
+"op": "id",
+"iou": 0.1004,
+"verified": false
+},
+{
+"parent_a": 117,
+"parent_b": 141,
+"hamming": 6,
+"op": "id",
+"iou": 0.0741,
+"verified": false
+},
+{
+"parent_a": 117,
+"parent_b": 181,
+"hamming": 4,
+"op": "id",
+"iou": 0.0902,
+"verified": false
+},
+{
+"parent_a": 117,
+"parent_b": 196,
+"hamming": 4,
+"op": "id",
+"iou": 0.0454,
+"verified": false
+},
+{
+"parent_a": 117,
+"parent_b": 226,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0755,
+"verified": false
+},
+{
+"parent_a": 120,
+"parent_b": 428,
+"hamming": 6,
+"op": "fh",
+"iou": 0.05,
+"verified": false
+},
+{
+"parent_a": 120,
+"parent_b": 325,
+"hamming": 6,
+"op": "fh",
+"iou": 0.1006,
+"verified": false
+},
+{
+"parent_a": 129,
+"parent_b": 310,
+"hamming": 6,
+"op": "id",
+"iou": 0.041,
+"verified": false
+},
+{
+"parent_a": 136,
+"parent_b": 238,
+"hamming": 6,
+"op": "fh",
+"iou": 0.1236,
+"verified": false
+},
+{
+"parent_a": 139,
+"parent_b": 496,
+"hamming": 6,
+"op": "id",
+"iou": 0.0695,
+"verified": false
+},
+{
+"parent_a": 141,
+"parent_b": 155,
+"hamming": 6,
+"op": "id",
+"iou": 0.0944,
+"verified": false
+},
+{
+"parent_a": 141,
+"parent_b": 501,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0577,
+"verified": false
+},
+{
+"parent_a": 146,
+"parent_b": 453,
+"hamming": 6,
+"op": "id",
+"iou": 0.0648,
+"verified": false
+},
+{
+"parent_a": 148,
+"parent_b": 496,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0907,
+"verified": false
+},
+{
+"parent_a": 148,
+"parent_b": 434,
+"hamming": 6,
+"op": "id",
+"iou": 0.0538,
+"verified": false
+},
+{
+"parent_a": 150,
+"parent_b": 471,
+"hamming": 6,
+"op": "id",
+"iou": 0.0887,
+"verified": false
+},
+{
+"parent_a": 152,
+"parent_b": 346,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0621,
+"verified": false
+},
+{
+"parent_a": 152,
+"parent_b": 372,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0732,
+"verified": false
+},
+{
+"parent_a": 152,
+"parent_b": 193,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0633,
+"verified": false
+},
+{
+"parent_a": 155,
+"parent_b": 181,
+"hamming": 6,
+"op": "id",
+"iou": 0.0784,
+"verified": false
+},
+{
+"parent_a": 157,
+"parent_b": 358,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0904,
+"verified": false
+},
+{
+"parent_a": 167,
+"parent_b": 288,
+"hamming": 6,
+"op": "id",
+"iou": 0.0678,
+"verified": false
+},
+{
+"parent_a": 169,
+"parent_b": 260,
+"hamming": 6,
+"op": "id",
+"iou": 0.0374,
+"verified": false
+},
+{
+"parent_a": 171,
+"parent_b": 426,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0787,
+"verified": false
+},
+{
+"parent_a": 176,
+"parent_b": 436,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0804,
+"verified": false
+},
+{
+"parent_a": 177,
+"parent_b": 487,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0654,
+"verified": false
+},
+{
+"parent_a": 181,
+"parent_b": 196,
+"hamming": 6,
+"op": "id",
+"iou": 0.0367,
+"verified": false
+},
+{
+"parent_a": 184,
+"parent_b": 470,
+"hamming": 6,
+"op": "id",
+"iou": 0.1042,
+"verified": false
+},
+{
+"parent_a": 186,
+"parent_b": 424,
+"hamming": 6,
+"op": "id",
+"iou": 0.0626,
+"verified": false
+},
+{
+"parent_a": 187,
+"parent_b": 299,
+"hamming": 6,
+"op": "id",
+"iou": 0.0594,
+"verified": false
+},
+{
+"parent_a": 188,
+"parent_b": 344,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0643,
+"verified": false
+},
+{
+"parent_a": 189,
+"parent_b": 291,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0562,
+"verified": false
+},
+{
+"parent_a": 194,
+"parent_b": 502,
+"hamming": 6,
+"op": "id",
+"iou": 0.0479,
+"verified": false
+},
+{
+"parent_a": 198,
+"parent_b": 388,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0668,
+"verified": false
+},
+{
+"parent_a": 198,
+"parent_b": 459,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0635,
+"verified": false
+},
+{
+"parent_a": 199,
+"parent_b": 239,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0582,
+"verified": false
+},
+{
+"parent_a": 200,
+"parent_b": 354,
+"hamming": 6,
+"op": "id",
+"iou": 0.0716,
+"verified": false
+},
+{
+"parent_a": 200,
+"parent_b": 382,
+"hamming": 6,
+"op": "id",
+"iou": 0.0793,
+"verified": false
+},
+{
+"parent_a": 202,
+"parent_b": 233,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0739,
+"verified": false
+},
+{
+"parent_a": 202,
+"parent_b": 406,
+"hamming": 6,
+"op": "id",
+"iou": 0.0735,
+"verified": false
+},
+{
+"parent_a": 204,
+"parent_b": 346,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0668,
+"verified": false
+},
+{
+"parent_a": 205,
+"parent_b": 382,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0858,
+"verified": false
+},
+{
+"parent_a": 206,
+"parent_b": 256,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0669,
+"verified": false
+},
+{
+"parent_a": 213,
+"parent_b": 427,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0881,
+"verified": false
+},
+{
+"parent_a": 230,
+"parent_b": 281,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0739,
+"verified": false
+},
+{
+"parent_a": 236,
+"parent_b": 314,
+"hamming": 4,
+"op": "id",
+"iou": 0.041,
+"verified": false
+},
+{
+"parent_a": 243,
+"parent_b": 418,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0706,
+"verified": false
+},
+{
+"parent_a": 249,
+"parent_b": 336,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0822,
+"verified": false
+},
+{
+"parent_a": 249,
+"parent_b": 328,
+"hamming": 6,
+"op": "id",
+"iou": 0.0571,
+"verified": false
+},
+{
+"parent_a": 249,
+"parent_b": 507,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0788,
+"verified": false
+},
+{
+"parent_a": 250,
+"parent_b": 428,
+"hamming": 6,
+"op": "id",
+"iou": 0.0748,
+"verified": false
+},
+{
+"parent_a": 253,
+"parent_b": 440,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0979,
+"verified": false
+},
+{
+"parent_a": 254,
+"parent_b": 389,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0789,
+"verified": false
+},
+{
+"parent_a": 257,
+"parent_b": 275,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0618,
+"verified": false
+},
+{
+"parent_a": 264,
+"parent_b": 289,
+"hamming": 6,
+"op": "id",
+"iou": 0.0757,
+"verified": false
+},
+{
+"parent_a": 269,
+"parent_b": 323,
+"hamming": 4,
+"op": "id",
+"iou": 0.0776,
+"verified": false
+},
+{
+"parent_a": 269,
+"parent_b": 281,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0689,
+"verified": false
+},
+{
+"parent_a": 273,
+"parent_b": 353,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0798,
+"verified": false
+},
+{
+"parent_a": 274,
+"parent_b": 440,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0805,
+"verified": false
+},
+{
+"parent_a": 275,
+"parent_b": 496,
+"hamming": 2,
+"op": "fh",
+"iou": 0.0868,
+"verified": false
+},
+{
+"parent_a": 275,
+"parent_b": 507,
+"hamming": 6,
+"op": "id",
+"iou": 0.0848,
+"verified": false
+},
+{
+"parent_a": 283,
+"parent_b": 427,
+"hamming": 6,
+"op": "id",
+"iou": 0.0842,
+"verified": false
+},
+{
+"parent_a": 283,
+"parent_b": 323,
+"hamming": 6,
+"op": "id",
+"iou": 0.0621,
+"verified": false
+},
+{
+"parent_a": 286,
+"parent_b": 429,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0924,
+"verified": false
+},
+{
+"parent_a": 286,
+"parent_b": 429,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0816,
+"verified": false
+},
+{
+"parent_a": 288,
+"parent_b": 474,
+"hamming": 6,
+"op": "id",
+"iou": 0.071,
+"verified": false
+},
+{
+"parent_a": 289,
+"parent_b": 426,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0867,
+"verified": false
+},
+{
+"parent_a": 298,
+"parent_b": 353,
+"hamming": 6,
+"op": "id",
+"iou": 0.043,
+"verified": false
+},
+{
+"parent_a": 305,
+"parent_b": 341,
+"hamming": 6,
+"op": "id",
+"iou": 0.0768,
+"verified": false
+},
+{
+"parent_a": 306,
+"parent_b": 316,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0922,
+"verified": false
+},
+{
+"parent_a": 306,
+"parent_b": 316,
+"hamming": 6,
+"op": "id",
+"iou": 0.1076,
+"verified": false
+},
+{
+"parent_a": 311,
+"parent_b": 411,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0961,
+"verified": false
+},
+{
+"parent_a": 316,
+"parent_b": 478,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0751,
+"verified": false
+},
+{
+"parent_a": 328,
+"parent_b": 507,
+"hamming": 4,
+"op": "fh",
+"iou": 0.0664,
+"verified": false
+},
+{
+"parent_a": 341,
+"parent_b": 378,
+"hamming": 6,
+"op": "fh",
+"iou": 0.105,
+"verified": false
+},
+{
+"parent_a": 349,
+"parent_b": 379,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0677,
+"verified": false
+},
+{
+"parent_a": 354,
+"parent_b": 471,
+"hamming": 6,
+"op": "id",
+"iou": 0.0738,
+"verified": false
+},
+{
+"parent_a": 355,
+"parent_b": 472,
+"hamming": 6,
+"op": "id",
+"iou": 0.0444,
+"verified": false
+},
+{
+"parent_a": 356,
+"parent_b": 424,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0487,
+"verified": false
+},
+{
+"parent_a": 356,
+"parent_b": 357,
+"hamming": 6,
+"op": "fh",
+"iou": 0.061,
+"verified": false
+},
+{
+"parent_a": 361,
+"parent_b": 388,
+"hamming": 4,
+"op": "id",
+"iou": 0.0992,
+"verified": false
+},
+{
+"parent_a": 394,
+"parent_b": 511,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0618,
+"verified": false
+},
+{
+"parent_a": 422,
+"parent_b": 488,
+"hamming": 6,
+"op": "id",
+"iou": 0.0827,
+"verified": false
+},
+{
+"parent_a": 427,
+"parent_b": 490,
+"hamming": 6,
+"op": "fh",
+"iou": 0.0624,
+"verified": false
+},
+{
+"parent_a": 434,
+"parent_b": 469,
+"hamming": 6,
+"op": "fh",
+"iou": 0.073,
+"verified": false
+},
+{
+"parent_a": 444,
+"parent_b": 505,
+"hamming": 6,
+"op": "id",
+"iou": 0.0788,
+"verified": false
+},
+{
+"parent_a": 462,
+"parent_b": 505,
+"hamming": 6,
+"op": "id",
+"iou": 0.1044,
+"verified": false
+},
+{
+"parent_a": 483,
+"parent_b": 485,
+"hamming": 6,
+"op": "id",
+"iou": 0.0717,
+"verified": false
+}
+]
